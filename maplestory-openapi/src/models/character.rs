@@ -625,6 +625,8 @@ pub struct CharacterCashItemEquipment {
     pub character_gender: Option<String>,
     pub character_class: Option<String>,
     pub character_look_mode: Option<String>,
+    /// World share master label slot activation flag ("0": inactive, "1": active)
+    pub world_share_master_label_activate_flag: Option<String>,
     pub preset_no: Option<i64>,
     /// Currently equipped cash items
     pub cash_item_equipment_base: Option<Vec<CashItemEquipmentDetail>>,
@@ -636,6 +638,8 @@ pub struct CharacterCashItemEquipment {
     pub additional_cash_item_equipment_preset_1: Option<Vec<CashItemEquipmentDetail>>,
     pub additional_cash_item_equipment_preset_2: Option<Vec<CashItemEquipmentDetail>>,
     pub additional_cash_item_equipment_preset_3: Option<Vec<CashItemEquipmentDetail>>,
+    /// World share master label equipped cash items
+    pub world_share_master_label_base: Option<Vec<CashItemEquipmentDetail>>,
 }
 
 /// A single cash item equipment entry.
@@ -650,9 +654,11 @@ pub struct CashItemEquipmentDetail {
     pub date_expire: Option<String>,
     pub date_option_expire: Option<String>,
     pub cash_item_label: Option<String>,
-    pub cash_item_coloring_prism_flag: Option<String>,
+    #[serde(alias = "cash_item_coloring_prism_flag")]
+    pub coloring_prism_flag: Option<String>,
     pub cash_item_coloring_prism: Option<ColoringPrism>,
-    pub cash_item_effect_prism_flag: Option<String>,
+    #[serde(alias = "cash_item_effect_prism_flag")]
+    pub effect_prism_flag: Option<String>,
     pub cash_item_effect_prism: Option<ColoringPrism>,
     pub item_gender: Option<String>,
     pub skills: Option<Vec<String>>,

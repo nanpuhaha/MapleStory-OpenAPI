@@ -24,11 +24,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 it.cash_item_equipment_slot, it.cash_item_name, it.cash_item_icon
             );
             if it.cash_item_coloring_prism.is_some()
-                || it.cash_item_coloring_prism_flag.as_deref() == Some("true")
+                || it.coloring_prism_flag.as_deref() == Some("true")
             {
                 println!(
                     "  -> Prism Flag: {:?}, Prism: {:?}",
-                    it.cash_item_coloring_prism_flag, it.cash_item_coloring_prism
+                    it.coloring_prism_flag, it.cash_item_coloring_prism
                 );
             }
         }
@@ -42,11 +42,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 it.cash_item_equipment_slot, it.cash_item_name, it.cash_item_icon
             );
             if it.cash_item_coloring_prism.is_some()
-                || it.cash_item_coloring_prism_flag.as_deref() == Some("true")
+                || it.coloring_prism_flag.as_deref() == Some("true")
             {
                 println!(
                     "  -> Prism Flag: {:?}, Prism: {:?}",
-                    it.cash_item_coloring_prism_flag, it.cash_item_coloring_prism
+                    it.coloring_prism_flag, it.cash_item_coloring_prism
                 );
             }
         }

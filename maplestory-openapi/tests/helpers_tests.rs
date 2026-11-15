@@ -257,6 +257,7 @@ fn test_coordination_synthesis_rules() {
         character_gender: None,
         character_class: None,
         character_look_mode: None,
+        world_share_master_label_activate_flag: None,
         preset_no: None,
         cash_item_equipment_base: Some(vec![
             CashItemEquipmentDetail {
@@ -269,9 +270,9 @@ fn test_coordination_synthesis_rules() {
                 date_expire: None,
                 date_option_expire: None,
                 cash_item_label: Some("스페셜라벨".to_string()),
-                cash_item_coloring_prism_flag: None,
+                coloring_prism_flag: None,
                 cash_item_coloring_prism: None,
-                cash_item_effect_prism_flag: None,
+                effect_prism_flag: None,
                 cash_item_effect_prism: None,
                 item_gender: None,
                 skills: None,
@@ -289,9 +290,9 @@ fn test_coordination_synthesis_rules() {
                 date_expire: None,
                 date_option_expire: None,
                 cash_item_label: Some("마스터라벨".to_string()),
-                cash_item_coloring_prism_flag: None,
+                coloring_prism_flag: None,
                 cash_item_coloring_prism: None,
-                cash_item_effect_prism_flag: None,
+                effect_prism_flag: None,
                 cash_item_effect_prism: None,
                 item_gender: None,
                 skills: None,
@@ -307,6 +308,7 @@ fn test_coordination_synthesis_rules() {
         additional_cash_item_equipment_preset_1: None,
         additional_cash_item_equipment_preset_2: None,
         additional_cash_item_equipment_preset_3: None,
+        world_share_master_label_base: None,
     };
 
     let normal_equip = CharacterItemEquipment {
@@ -536,6 +538,7 @@ fn test_transparent_equipment_and_invisible_sub_weapon() {
         character_gender: None,
         character_class: None,
         character_look_mode: None,
+        world_share_master_label_activate_flag: None,
         preset_no: Some(1),
         cash_item_equipment_base: Some(vec![CashItemEquipmentDetail {
             cash_item_equipment_part: Some("장갑".to_string()),
@@ -547,9 +550,9 @@ fn test_transparent_equipment_and_invisible_sub_weapon() {
             date_expire: None,
             date_option_expire: None,
             cash_item_label: None,
-            cash_item_coloring_prism_flag: None,
+            coloring_prism_flag: None,
             cash_item_coloring_prism: None,
-            cash_item_effect_prism_flag: None,
+            effect_prism_flag: None,
             cash_item_effect_prism: None,
             item_gender: None,
             skills: None,
@@ -564,6 +567,7 @@ fn test_transparent_equipment_and_invisible_sub_weapon() {
         additional_cash_item_equipment_preset_1: None,
         additional_cash_item_equipment_preset_2: None,
         additional_cash_item_equipment_preset_3: None,
+        world_share_master_label_base: None,
     };
 
     let normal_equip = CharacterItemEquipment {

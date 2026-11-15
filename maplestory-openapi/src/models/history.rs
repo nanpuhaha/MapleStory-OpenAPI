@@ -216,6 +216,8 @@ pub struct SoulPotentialHistoryEntry {
     pub date_create: Option<String>,
     /// Reset result
     pub item_upgrade_result: Option<String>,
+    /// Miracle time applied flag
+    pub miracle_time_flag: Option<String>,
     /// Soul potential amplification grade
     pub soul_potential_amplified_grade: Option<i64>,
     /// Target equipment name

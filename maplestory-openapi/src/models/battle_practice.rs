@@ -224,6 +224,10 @@ pub struct BattlePracticeSetEffectList {
 pub struct BattlePracticeCashItemObject {
     pub cash_item_equipment_base: Option<Vec<CashItemEquipmentDetail>>,
     pub additional_cash_item_equipment_base: Option<Vec<CashItemEquipmentDetail>>,
+    /// World share master label slot activation flag ("0": inactive, "1": active)
+    pub world_share_master_label_activate_flag: Option<String>,
+    /// World share master label equipped cash items
+    pub world_share_master_label_base: Option<Vec<CashItemEquipmentDetail>>,
 }
 
 /// Pet equipment and skill info.

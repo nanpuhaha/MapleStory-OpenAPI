@@ -1,8 +1,13 @@
 //! Integration and serialization tests for MapleStory OpenAPI models.
 
 use maplestory_openapi::models::{
-    battle_practice::{BattlePracticeResult, ReplayId, SkillTimeline},
-    character::{CharacterBasic, CharacterItemEquipment, CharacterOcid, CharacterStat},
+    battle_practice::{
+        BattlePracticeCashItemObject, BattlePracticeResult, ReplayId, SkillTimeline,
+    },
+    character::{
+        CashItemEquipmentDetail, CharacterBasic, CharacterCashItemEquipment,
+        CharacterItemEquipment, CharacterOcid, CharacterStat,
+    },
     common::SkillGrade,
     history::{CubeHistory, PotentialHistory, SoulPotentialHistory, StarforceHistory},
     notice::{CashshopNoticeList, EventNoticeList, NoticeDetail, NoticeList},
@@ -453,4 +458,117 @@ fn test_battle_practice_deserialization() {
     let timeline: SkillTimeline = serde_json::from_str(timeline_json).unwrap();
     assert_eq!(timeline.page_no, Some(1));
     assert_eq!(timeline.skill_timeline.unwrap()[0].elapse_time, Some(1500));
+}
+
+#[test]
+fn test_cash_item_equipment_2026_10_spec_fields() {
+    let json_data = r#"{
+        "character_look_mode": "0",
+        "world_share_master_label_activate_flag": "1",
+        "preset_no": 1,
+        "cash_item_equipment_base": [
+            {
+                "cash_item_equipment_part": "무기",
+                "cash_item_equipment_slot": "무기",
+                "cash_item_name": "테스트 무기",
+                "coloring_prism_flag": "1",
+                "effect_prism_flag": "1"
+            }
+        ],
+        "world_share_master_label_base": [
+            {
+                "cash_item_equipment_part": "모자",
+                "cash_item_equipment_slot": "모자",
+                "cash_item_name": "마스터 라벨 모자",
+                "cash_item_label": "마스터라벨",
+                "coloring_prism_flag": "0",
+                "effect_prism_flag": "0"
+            }
+        ]
+    }"#;
+
+    let equip: CharacterCashItemEquipment =
+        serde_json::from_str(json_data).expect("failed to deserialize cash item equipment");
+    assert_eq!(
+        equip.world_share_master_label_activate_flag.as_deref(),
+        Some("1")
+    );
+    let base = equip.cash_item_equipment_base.expect("missing base");
+    assert_eq!(base[0].coloring_prism_flag.as_deref(), Some("1"));
+    assert_eq!(base[0].effect_prism_flag.as_deref(), Some("1"));
+    let master_label = equip
+        .world_share_master_label_base
+        .expect("missing world_share_master_label_base");
+    assert_eq!(master_label.len(), 1);
+    assert_eq!(
+        master_label[0].cash_item_name.as_deref(),
+        Some("마스터 라벨 모자")
+    );
+
+    // Legacy field names should still deserialize via serde alias
+    let legacy_json = r#"{
+        "cash_item_name": "레거시 아이템",
+        "cash_item_coloring_prism_flag": "1",
+        "cash_item_effect_prism_flag": "0"
+    }"#;
+    let legacy: CashItemEquipmentDetail =
+        serde_json::from_str(legacy_json).expect("failed to deserialize legacy cash item");
+    assert_eq!(legacy.coloring_prism_flag.as_deref(), Some("1"));
+    assert_eq!(legacy.effect_prism_flag.as_deref(), Some("0"));
+}
+
+#[test]
+fn test_soul_potential_history_miracle_time_flag() {
+    let json_data = r#"{
+        "count": 1,
+        "soul_potential_history": [
+            {
+                "id": "soul-1",
+                "character_name": "아델",
+                "date_create": "2026-10-22T12:00:00+09:00",
+                "item_upgrade_result": "성공",
+                "miracle_time_flag": "미라클 타임",
+                "soul_potential_amplified_grade": 1,
+                "target_item": "제네시스 튜너",
+                "soul_potential_grade": "레전드리"
+            }
+        ]
+    }"#;
+
+    let history: SoulPotentialHistory =
+        serde_json::from_str(json_data).expect("failed to deserialize soul potential history");
+    let entries = history.soul_potential_history.expect("missing entries");
+    assert_eq!(entries[0].miracle_time_flag.as_deref(), Some("미라클 타임"));
+}
+
+#[test]
+fn test_battle_practice_cash_item_object_world_share_master_label() {
+    let json_data = r#"{
+        "cash_item_equipment_base": [],
+        "additional_cash_item_equipment_base": [],
+        "world_share_master_label_activate_flag": "1",
+        "world_share_master_label_base": [
+            {
+                "cash_item_equipment_part": "상의",
+                "cash_item_equipment_slot": "상의",
+                "cash_item_name": "마스터 라벨 한벌옷",
+                "cash_item_label": "마스터라벨"
+            }
+        ]
+    }"#;
+
+    let cash_obj: BattlePracticeCashItemObject =
+        serde_json::from_str(json_data).expect("failed to deserialize battle practice cash obj");
+    assert_eq!(
+        cash_obj.world_share_master_label_activate_flag.as_deref(),
+        Some("1")
+    );
+    let master_label = cash_obj
+        .world_share_master_label_base
+        .expect("missing world_share_master_label_base");
+    assert_eq!(master_label.len(), 1);
+    assert_eq!(
+        master_label[0].cash_item_name.as_deref(),
+        Some("마스터 라벨 한벌옷")
+    );
 }
