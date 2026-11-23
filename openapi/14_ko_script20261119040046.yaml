@@ -6841,6 +6841,15 @@ components:
               skill_icon:
                 type: string
                 description: 스킬 아이콘
+              cutin_name:
+                type: string
+                description: 컷인 이펙트 명
+              cutin_description:
+                type: string
+                description: 컷인 이펙트 설명
+              cutin_icon:
+                type: string
+                description: 컷인 이펙트 아이콘
 
     CharacterLinkSkill:
       type: object

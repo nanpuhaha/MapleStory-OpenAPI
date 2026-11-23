@@ -1766,6 +1766,7 @@
                 "myClientList": "프렌즈 애플리케이션 목록",
                 "myClientListDesc": "애플리케이션 등록은 최대 6개까지 가능합니다.",
                 "noAttachmentFile": "첨부된 파일이 없습니다.",
+                "requiredAttachmentFile": "Open ID 적용 형태 파일을 1개 이상 첨부해주세요.",
                 "pending": {
                   "title": "다음 사항을 확인하시고, 검수 신청 버튼을 클릭하시면 검수가 시작됩니다.",
                   "desc": [
@@ -3866,6 +3867,7 @@
                 "myClientList": "Friends Application List",
                 "myClientListDesc": "You can register up to 6 applications.",
                 "noAttachmentFile": "There are no registered files.",
+                "requiredAttachmentFile": "Please attach at least one file showing the Open ID representation.",
                 "pending": {
                   "desc": [
                     "(1) Ensure a logo image is uploaded under Basic Information.",
@@ -4439,9 +4441,9 @@
               "description": "한국어",
               "categoryName": "캐릭터 정보 조회",
               "represent": true,
-              "filePath": "/maplestory/14_ko_script20261022040014.yaml",
-              "fileName": "14_ko_script20261022040014.yaml",
-              "fileUrl": "https://openapi.nexon.com/static/api/maplestory/14_ko_script20261022040014.yaml"
+              "filePath": "/maplestory/14_ko_script20261119040046.yaml",
+              "fileName": "14_ko_script20261119040046.yaml",
+              "fileUrl": "https://openapi.nexon.com/static/api/maplestory/14_ko_script20261119040046.yaml"
             }
           ]
         },
@@ -4621,7 +4623,7 @@
     "id": "14",
     "contextPath": "maplestory"
   },
-  "buildId": "7PzLR1Zlw2E9Sb1xWB-lF",
+  "buildId": "HePklLX--Ve167dHA_kxo",
   "isFallback": false,
   "gssp": true,
   "locale": "ko",
