@@ -15,7 +15,7 @@
   - `cargo check --workspace --all-targets --all-features`
   - `cargo clippy --workspace --all-targets --all-features -- -D warnings`
   - `cargo test --workspace --all-features`
-- Every completed task must be committed with a descriptive Conventional Commit message and pushed immediately (`git push origin main`).
+- Every completed task must be committed with a descriptive Conventional Commit message and pushed immediately (`git push origin <current-branch>`; on `main` this is `git push origin main`).
 - Working tree must be clean at the end; local branch fully synchronized with `origin/main`.
 - Do not run `cargo update`; dependency upgrades are out of scope.
 - Only change model code where the live spec shows an actual schema delta; no speculative refactors.
@@ -69,9 +69,9 @@ Run:
 ```bash
 git add openapi/
 git commit -m "chore(openapi): update MapleStory OpenAPI specifications"
-git push origin main
+git push origin <current-branch>
 ```
-Expected: commit created, push succeeds, `git status --short --branch` shows `## main...origin/main`.
+Expected: commit created, push succeeds, `git status --short --branch` shows `## <branch>...origin/<branch>`.
 
 ### Task 2: Reflect schema changes in Rust models and tests
 
@@ -102,6 +102,9 @@ Expected: the test from Step 2 compiles.
 - [ ] **Step 4: Run the failing test to verify it passes**
 
 Run: `cargo test --workspace --all-features deserialization_tests`
+Rationale: `deserialization_tests` is the integration-test target name for
+`maplestory-openapi/tests/deserialization_tests.rs`; it is unique across the
+workspace, so the filter selects only that binary.
 Expected: PASS, including all pre-existing fixtures (backward compatibility).
 
 - [ ] **Step 5: Skip condition**
@@ -114,7 +117,7 @@ Run:
 ```bash
 git add maplestory-openapi/src/models/ maplestory-openapi/tests/ maplestory-openapi/examples/
 git commit -m "feat(openapi): update models for latest API schema"
-git push origin main
+git push origin <current-branch>
 ```
 Expected: commit created, push succeeds.
 

@@ -1,7 +1,8 @@
 # Design: Update OpenAPI Specs + Models (2026-11-26)
 
 ## Intent / Why
-NEXON publishes updated MapleStory OpenAPI specs weekly (last reflected commit:
+The repo checks NEXON's MapleStory OpenAPI specs for updates weekly via CI
+(`update-openapi.yml`); upstream publishes are irregular (last reflected commit:
 `c5d32c5`, 2026-11-23). Keep the checked-in specs and the Rust models/tests that
 consume them in sync with the live API so downstream language bindings stay correct.
 
