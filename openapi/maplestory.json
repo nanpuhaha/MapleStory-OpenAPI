@@ -1390,6 +1390,10 @@
                   "title": "",
                   "desc": "이미지 용량이 초과되었습니다.\n4MB 이하의 이미지를 등록해주세요."
                 },
+                "confirmCreateAppImageUploadFail": {
+                  "title": "",
+                  "desc": "이미지 업로드에 실패했습니다.\n잠시 후 다시 시도해주세요."
+                },
                 "confirmCreateClient": {
                   "title": "애플리케이션을 등록하시겠습니까?",
                   "desc": ""
@@ -3426,6 +3430,10 @@
                   "title": "",
                   "desc": "The image file size has exceeded the maximum capacity.\nImage files must be 4 MB or smaller."
                 },
+                "confirmCreateAppImageUploadFail": {
+                  "title": "",
+                  "desc": "Failed to upload the image.\nPlease try again later."
+                },
                 "confirmCreateClient": {
                   "title": "Would you like to register the application?",
                   "desc": ""
@@ -4623,7 +4631,7 @@
     "id": "14",
     "contextPath": "maplestory"
   },
-  "buildId": "HePklLX--Ve167dHA_kxo",
+  "buildId": "4Vh1yZrDkRe7cSREqJ-rP",
   "isFallback": false,
   "gssp": true,
   "locale": "ko",
