@@ -319,9 +319,8 @@ paths:
       tags:
         - Potential
       summary: 소울 잠재능력 재설정 이용 결과 조회
-      description: 
+      description:  |
         소울 잠재능력 재설정 이용 결과를 조회합니다.<br>
-
         - 소울 잠재능력 재설정 이용 결과는 최근 2년 데이터만 조회 가능합니다.
         - 소울 잠재능력 재설정 이용 정보는 최대 30분 후 확인 가능합니다.
       operationId: maplestory_get_soul_potential_histories
