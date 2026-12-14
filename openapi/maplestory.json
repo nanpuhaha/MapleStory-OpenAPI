@@ -1720,8 +1720,8 @@
                 "clientReviewDescLink": "검수 진행 관련 자세한 내용은 <0>NEXON Open ID 검수 가이드</0>를 참조 바랍니다.",
                 "clientReviewDescList": [
                   "모든 사용자 대상으로 NEXON Open ID를 사용하려면 검수가 필요합니다.",
-                  "검수 결과는 2~3 영업일 내에 프렌즈 애플리케이션 목록에서 확인하실 수 있습니다.",
-                  "검수 진행 중에는 애플리케이션의 정보를 변경할 수 없습니다."
+                  "검수 진행 중에는 애플리케이션의 정보를 변경할 수 없습니다.",
+                  "검수가 완료되면 프렌즈 애플리케이션 목록에서 확인하실 수 있습니다."
                 ],
                 "clientType": "애플리케이션 단계",
                 "clientTypeSimple": "단계",
@@ -3825,8 +3825,8 @@
                 "clientReviewDescLink": "Refer to the <0>NEXON Open ID Review Guide</0> for detailed information about the review process.",
                 "clientReviewDescList": [
                   "A review is required to use NEXON Open ID for all Nexon users.",
-                  "You can check the review results in the Friends application list within 2-3 business days.",
-                  "During the review process, you cannot modify application information."
+                  "During the review process, you cannot modify application information.",
+                  "Once the review is complete, you can check the results in the Friends application list."
                 ],
                 "clientType": "Application Stage",
                 "clientTypeSimple": "Stage",
@@ -4631,7 +4631,7 @@
     "id": "14",
     "contextPath": "maplestory"
   },
-  "buildId": "4Vh1yZrDkRe7cSREqJ-rP",
+  "buildId": "MGAPNCG9JLdhMjWn8CkxM",
   "isFallback": false,
   "gssp": true,
   "locale": "ko",
