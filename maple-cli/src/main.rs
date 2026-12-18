@@ -4,8 +4,24 @@ use maple_cli::client_factory::create_client;
 use maple_cli::commands::{avatar, calc, char as char_cmd, compare};
 use std::process::ExitCode;
 
-#[tokio::main]
-async fn main() -> ExitCode {
+fn main() -> ExitCode {
+    let handle = std::thread::Builder::new()
+        .name("maple-main".to_string())
+        .stack_size(8 * 1024 * 1024)
+        .spawn(|| {
+            let rt = tokio::runtime::Builder::new_multi_thread()
+                .enable_all()
+                .thread_stack_size(8 * 1024 * 1024)
+                .build()
+                .expect("failed to initialize Tokio runtime");
+            rt.block_on(async_main())
+        })
+        .expect("failed to spawn main thread");
+
+    handle.join().unwrap_or(ExitCode::FAILURE)
+}
+
+async fn async_main() -> ExitCode {
     let cli = Cli::parse();
 
     match &cli.command {
