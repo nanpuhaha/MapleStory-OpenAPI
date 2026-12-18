@@ -231,8 +231,9 @@ pub struct BattlePracticeCashItemObject {
 }
 
 /// Pet equipment and skill info.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct BattlePracticePetObject {
+    /// Active pet type ("0": character pet, "1": world share pet, "2": world link pet)
     pub pet_activate_flag: Option<String>,
     pub pet_1_name: Option<String>,
     pub pet_1_nickname: Option<String>,
@@ -288,7 +289,35 @@ pub struct BattlePracticePetObject {
     pub world_share_pet_3_auto_skill: Option<PetAutoSkill>,
     pub world_share_pet_3_skill: Option<Vec<String>>,
     pub world_share_pet_3_date_expire: Option<String>,
+    pub world_link_pet_1_name: Option<String>,
+    pub world_link_pet_1_nickname: Option<String>,
+    pub world_link_pet_1_icon: Option<String>,
+    pub world_link_pet_1_description: Option<String>,
+    pub world_link_pet_1_pet_type: Option<String>,
+    pub world_link_pet_1_equipment: Option<PetItemEquipment>,
+    pub world_link_pet_1_auto_skill: Option<PetAutoSkill>,
+    pub world_link_pet_1_skill: Option<Vec<String>>,
+    pub world_link_pet_1_date_expire: Option<String>,
+    pub world_link_pet_2_name: Option<String>,
+    pub world_link_pet_2_nickname: Option<String>,
+    pub world_link_pet_2_icon: Option<String>,
+    pub world_link_pet_2_description: Option<String>,
+    pub world_link_pet_2_pet_type: Option<String>,
+    pub world_link_pet_2_equipment: Option<PetItemEquipment>,
+    pub world_link_pet_2_auto_skill: Option<PetAutoSkill>,
+    pub world_link_pet_2_skill: Option<Vec<String>>,
+    pub world_link_pet_2_date_expire: Option<String>,
+    pub world_link_pet_3_name: Option<String>,
+    pub world_link_pet_3_nickname: Option<String>,
+    pub world_link_pet_3_icon: Option<String>,
+    pub world_link_pet_3_description: Option<String>,
+    pub world_link_pet_3_pet_type: Option<String>,
+    pub world_link_pet_3_equipment: Option<PetItemEquipment>,
+    pub world_link_pet_3_auto_skill: Option<PetAutoSkill>,
+    pub world_link_pet_3_skill: Option<Vec<String>>,
+    pub world_link_pet_3_date_expire: Option<String>,
     pub petite_luna_pet_skill: Option<Vec<PetiteLunaPetSkill>>,
+    pub world_link_petite_luna_pet_skill: Option<Vec<PetiteLunaPetSkill>>,
 }
 
 /// Skill object.
@@ -323,12 +352,14 @@ pub struct BattlePracticeHexaCoreObject {
     pub hexa_core_equipment: Option<Vec<HexaCoreEquipment>>,
 }
 
-/// HEXA matrix stat cores (I, II, III).
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// HEXA matrix stat cores (I, II, III, IV).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct BattlePracticeHexaMatrixStatObject {
+    #[serde(alias = "character_hexa_stat_core")]
     pub character_hexa_stat_core_1: Option<Vec<HexaStatCore>>,
     pub character_hexa_stat_core_2: Option<Vec<HexaStatCore>>,
     pub character_hexa_stat_core_3: Option<Vec<HexaStatCore>>,
+    pub character_hexa_stat_core_4: Option<Vec<HexaStatCore>>,
 }
 
 /// Ring reserve skill object.

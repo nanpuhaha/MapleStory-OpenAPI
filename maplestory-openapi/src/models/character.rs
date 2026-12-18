@@ -705,6 +705,16 @@ pub struct SymbolEquipmentDetail {
     pub symbol_exp_rate: Option<String>,
     pub symbol_growth_count: Option<i64>,
     pub symbol_require_growth_count: Option<i64>,
+    /// Authentic spectrum info (Prime Authentic Symbol only)
+    pub symbol_authentic_spectrum: Option<Vec<SymbolAuthenticSpectrum>>,
+}
+
+/// Authentic spectrum stat entry for Prime Authentic Symbols (어센틱 스펙트럼 정보).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct SymbolAuthenticSpectrum {
+    pub stat_name: Option<String>,
+    pub stat_level: Option<i64>,
+    pub stat_value: Option<String>,
 }
 
 impl CharacterSymbolEquipment {
@@ -894,10 +904,11 @@ pub struct AndroidPreset {
 // ─── Pet Equipment ────────────────────────────────────────────────────────────
 
 /// Response from `GET /maplestory/v1/character/pet-equipment`.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CharacterPetEquipment {
     /// Query reference date (KST)
     pub date: Option<String>,
+    /// Active pet type ("0": character pet, "1": world share pet, "2": world link pet)
     pub pet_activate_flag: Option<String>,
     // Pet 1
     pub pet_1_name: Option<String>,
@@ -975,10 +986,57 @@ pub struct CharacterPetEquipment {
     pub world_share_pet_equipment_preset: Option<WorldSharePetEquipmentPreset>,
     /// 루나 쁘띠 펫 스킬
     pub petite_luna_pet_skill: Option<Vec<PetiteLunaPetSkill>>,
+    // World link pets (챌린저스 월드 링크 펫)
+    pub world_link_pet_1_name: Option<String>,
+    pub world_link_pet_1_nickname: Option<String>,
+    pub world_link_pet_1_icon: Option<String>,
+    pub world_link_pet_1_description: Option<String>,
+    pub world_link_pet_1_pet_type: Option<String>,
+    pub world_link_pet_1_equipment_preset_no: Option<i64>,
+    pub world_link_pet_1_equipment: Option<PetItemEquipment>,
+    pub world_link_pet_1_auto_skill: Option<PetAutoSkill>,
+    pub world_link_pet_1_skill: Option<Vec<String>>,
+    pub world_link_pet_1_date_expire: Option<String>,
+    pub world_link_pet_1_appearance: Option<String>,
+    pub world_link_pet_1_appearance_icon: Option<String>,
+    pub world_link_pet_2_name: Option<String>,
+    pub world_link_pet_2_nickname: Option<String>,
+    pub world_link_pet_2_icon: Option<String>,
+    pub world_link_pet_2_description: Option<String>,
+    pub world_link_pet_2_pet_type: Option<String>,
+    pub world_link_pet_2_equipment_preset_no: Option<i64>,
+    pub world_link_pet_2_equipment: Option<PetItemEquipment>,
+    pub world_link_pet_2_auto_skill: Option<PetAutoSkill>,
+    pub world_link_pet_2_skill: Option<Vec<String>>,
+    pub world_link_pet_2_date_expire: Option<String>,
+    pub world_link_pet_2_appearance: Option<String>,
+    pub world_link_pet_2_appearance_icon: Option<String>,
+    pub world_link_pet_3_name: Option<String>,
+    pub world_link_pet_3_nickname: Option<String>,
+    pub world_link_pet_3_icon: Option<String>,
+    pub world_link_pet_3_description: Option<String>,
+    pub world_link_pet_3_pet_type: Option<String>,
+    pub world_link_pet_3_equipment_preset_no: Option<i64>,
+    pub world_link_pet_3_equipment: Option<PetItemEquipment>,
+    pub world_link_pet_3_auto_skill: Option<PetAutoSkill>,
+    pub world_link_pet_3_skill: Option<Vec<String>>,
+    pub world_link_pet_3_date_expire: Option<String>,
+    pub world_link_pet_3_appearance: Option<String>,
+    pub world_link_pet_3_appearance_icon: Option<String>,
+    pub world_link_pet_equipment_preset: Option<WorldLinkPetEquipmentPreset>,
+    /// 월드 링크 루나 쁘띠 펫 스킬
+    pub world_link_petite_luna_pet_skill: Option<Vec<PetiteLunaPetSkill>>,
+    /// Pet appearance slot activation flag ("0": inactive, "1": active)
+    pub pet_look_slot_activate_flag: Option<String>,
+    /// Pet appearance apply flag ("0": OFF, "1": ON)
+    pub pet_look_apply_flag: Option<String>,
+    pub pet_1_look: Option<PetLookInfo>,
+    pub pet_2_look: Option<PetLookInfo>,
+    pub pet_3_look: Option<PetLookInfo>,
 }
 
 /// World share pet equipment preset.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct WorldSharePetEquipmentPreset {
     pub preset_no: Option<i64>,
     pub slot_no: Option<i64>,
@@ -993,8 +1051,25 @@ pub struct WorldSharePetEquipmentPreset {
     pub item_date_expire: Option<String>,
 }
 
+/// World link pet equipment preset (shares the exact same schema as [`WorldSharePetEquipmentPreset`]).
+pub type WorldLinkPetEquipmentPreset = WorldSharePetEquipmentPreset;
+
+/// Pet appearance slot information (펫 외형 슬롯 정보).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct PetLookInfo {
+    pub pet_name: Option<String>,
+    pub pet_nickname: Option<String>,
+    pub pet_icon: Option<String>,
+    pub pet_appearance: Option<String>,
+    pub pet_appearance_icon: Option<String>,
+    pub item_name: Option<String>,
+    pub item_icon: Option<String>,
+    pub item_shape: Option<String>,
+    pub item_shape_icon: Option<String>,
+}
+
 /// 루나 쁘띠 펫 스킬 entry.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct PetiteLunaPetSkill {
     pub skill_name: Option<String>,
     pub skill_description: Option<String>,
@@ -1115,7 +1190,7 @@ pub struct HexaLinkedSkill {
 // ─── HEXA Matrix Stat ─────────────────────────────────────────────────────────
 
 /// Response from `GET /maplestory/v1/character/hexamatrix-stat`.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CharacterHexaMatrixStat {
     /// Query reference date (KST)
     pub date: Option<String>,
@@ -1126,12 +1201,16 @@ pub struct CharacterHexaMatrixStat {
     pub character_hexa_stat_core_2: Option<Vec<HexaStatCore>>,
     /// HEXA stat III cores
     pub character_hexa_stat_core_3: Option<Vec<HexaStatCore>>,
+    /// HEXA stat IV cores
+    pub character_hexa_stat_core_4: Option<Vec<HexaStatCore>>,
     /// Preset HEXA stat I cores
     pub preset_hexa_stat_core: Option<Vec<HexaStatCore>>,
     /// Preset HEXA stat II cores
     pub preset_hexa_stat_core_2: Option<Vec<HexaStatCore>>,
     /// Preset HEXA stat III cores
     pub preset_hexa_stat_core_3: Option<Vec<HexaStatCore>>,
+    /// Preset HEXA stat IV cores
+    pub preset_hexa_stat_core_4: Option<Vec<HexaStatCore>>,
 }
 
 /// A HEXA stat core entry.
@@ -3414,17 +3493,19 @@ impl CharacterHexaMatrixStat {
             1 => self.character_hexa_stat_core.as_deref(),
             2 => self.character_hexa_stat_core_2.as_deref(),
             3 => self.character_hexa_stat_core_3.as_deref(),
+            4 => self.character_hexa_stat_core_4.as_deref(),
             _ => None,
         };
         list?.first()
     }
 
-    /// Collects all active HEXA Stat cores across slots I, II, and III.
+    /// Collects all active HEXA Stat cores across slots I, II, III, and IV.
     pub fn active_stat_cores(&self) -> Vec<&HexaStatCore> {
         [
             self.character_hexa_stat_core.as_deref(),
             self.character_hexa_stat_core_2.as_deref(),
             self.character_hexa_stat_core_3.as_deref(),
+            self.character_hexa_stat_core_4.as_deref(),
         ]
         .into_iter()
         .flatten()
@@ -3432,13 +3513,13 @@ impl CharacterHexaMatrixStat {
         .collect()
     }
 
-    /// Returns the main stat level for the given 1-based HEXA Stat core slot (`1..=3`).
+    /// Returns the main stat level for the given 1-based HEXA Stat core slot (`1..=4`).
     pub fn main_stat_level(&self, slot_index: usize) -> Option<i64> {
         self.slot_core(slot_index)?.main_stat_name.as_ref()?;
         self.slot_core(slot_index)?.main_stat_level
     }
 
-    /// Returns the two additional/sub stat levels `(sub_stat_level_1, sub_stat_level_2)` for the given 1-based slot (`1..=3`).
+    /// Returns the two additional/sub stat levels `(sub_stat_level_1, sub_stat_level_2)` for the given 1-based slot (`1..=4`).
     pub fn additional_stat_levels(&self, slot_index: usize) -> Option<(i64, i64)> {
         let core = self.slot_core(slot_index)?;
         Some((core.sub_stat_level_1?, core.sub_stat_level_2?))
@@ -3454,7 +3535,7 @@ impl CharacterHexaMatrixStat {
         let mut total_expected = 0.0f64;
         let mut stat_cores_remaining = Vec::new();
 
-        for slot_idx in 1..=3 {
+        for slot_idx in 1..=4 {
             if let Some(core) = self.slot_core(slot_idx) {
                 let main_lvl = core.main_stat_level.unwrap_or(0);
                 let sub1_lvl = core.sub_stat_level_1.unwrap_or(0);
@@ -3649,7 +3730,7 @@ impl HexaStatProgressionSummary {
 /// Detailed material progression for an individual HEXA Stat slot core.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct HexaStatCoreProgression {
-    /// Slot index (1..=3)
+    /// Slot index (1..=4)
     pub slot_index: usize,
     /// Main stat name
     pub main_stat_name: Option<String>,

@@ -1404,10 +1404,12 @@ fn test_equipment_potential_parser_and_total_stat() {
 }
 
 #[test]
+#[allow(deprecated)]
 fn test_union_artifact_helpers() {
     use maplestory_openapi::models::character::StatType;
     use maplestory_openapi::models::union::{
-        UnionArtifactCrystal, UnionArtifactEffect, UserUnionArtifact,
+        UnionArtifactCrystal, UnionArtifactEffect, UnionArtifactPreset,
+        UnionArtifactPresetCrystal, UserUnionArtifact,
     };
 
     let artifact = UserUnionArtifact {
@@ -1460,7 +1462,35 @@ fn test_union_artifact_helpers() {
             },
         ]),
         union_artifact_remain_ap: Some(0),
+        use_preset_no: Some(1),
+        union_artifact_preset_1: Some(UnionArtifactPreset {
+            union_artifact_effect: Some(vec![UnionArtifactEffect {
+                name: Some("아이템 드롭률 12% 증가".to_string()),
+                level: Some(6),
+            }]),
+            union_artifact_crystal: Some(vec![UnionArtifactPresetCrystal {
+                name: Some("크리스탈 : 주황".to_string()),
+                level: Some(5),
+                crystal_option_name_1: Some("아이템 드롭률 증가".to_string()),
+                ..Default::default()
+            }]),
+            union_artifact_remain_ap: Some(4),
+        }),
+        ..Default::default()
     };
+
+    assert_eq!(
+        artifact
+            .active_preset(None)
+            .and_then(|p| p.union_artifact_remain_ap),
+        Some(4)
+    );
+    assert_eq!(
+        artifact
+            .active_preset(None)
+            .and_then(|p| p.total_artifact_stats_typed().get(&StatType::ItemDropRate).copied()),
+        Some(12.0)
+    );
 
     // 1. active_effects should filter out empty/None effects
     let active_effects: Vec<_> = artifact.active_effects().collect();
@@ -1505,10 +1535,28 @@ fn test_union_artifact_helpers() {
             crystal_option_name_3: None,
         }]),
         union_artifact_remain_ap: Some(0),
+        ..Default::default()
     };
     assert!(!fully_expired_artifact.is_active());
     assert_eq!(fully_expired_artifact.active_effects().count(), 0);
     assert!(fully_expired_artifact.total_artifact_stats().is_empty());
+
+    // 5. Post-2026-12-17 crystals with null validity_flag/date_expire are always active
+    let post_2026_12_artifact = UserUnionArtifact {
+        date: Some("2026-12-17".to_string()),
+        union_artifact_effect: artifact.union_artifact_effect.clone(),
+        union_artifact_crystal: Some(vec![UnionArtifactCrystal {
+            name: Some("크리스탈 : 주황".to_string()),
+            validity_flag: None,
+            date_expire: None,
+            level: Some(5),
+            ..Default::default()
+        }]),
+        ..Default::default()
+    };
+    assert!(post_2026_12_artifact.is_active());
+    assert_eq!(post_2026_12_artifact.active_crystals().len(), 1);
+    assert!(post_2026_12_artifact.expired_crystals().is_empty());
 }
 
 #[test]
@@ -2173,9 +2221,11 @@ fn test_character_progression_domain_helpers() {
             stat_grade: Some(20),
         }]),
         character_hexa_stat_core_3: None,
+        character_hexa_stat_core_4: None,
         preset_hexa_stat_core: None,
         preset_hexa_stat_core_2: None,
         preset_hexa_stat_core_3: None,
+        preset_hexa_stat_core_4: None,
     };
     assert_eq!(hexa_stat.active_stat_cores().len(), 2);
     assert_eq!(hexa_stat.main_stat_level(1), Some(8));
@@ -2222,9 +2272,11 @@ fn test_character_progression_domain_helpers() {
         }]),
         character_hexa_stat_core_2: None,
         character_hexa_stat_core_3: None,
+        character_hexa_stat_core_4: None,
         preset_hexa_stat_core: None,
         preset_hexa_stat_core_2: None,
         preset_hexa_stat_core_3: None,
+        preset_hexa_stat_core_4: None,
     };
     let partial_stat_prog = partial_stat.remaining_materials(20);
     assert_eq!(partial_stat_prog.stat_cores_remaining.len(), 1);
@@ -3801,9 +3853,11 @@ fn test_hexa_matrix_progression_calculator_all_core_types() {
         }]),
         character_hexa_stat_core_2: None,
         character_hexa_stat_core_3: None,
+        character_hexa_stat_core_4: None,
         preset_hexa_stat_core: None,
         preset_hexa_stat_core_2: None,
         preset_hexa_stat_core_3: None,
+        preset_hexa_stat_core_4: None,
     };
 
     let stat_summary = fresh_stat.remaining_materials_to_max();
@@ -3843,17 +3897,29 @@ fn test_hexa_matrix_progression_calculator_all_core_types() {
             stat_grade: Some(10),
         }]),
         character_hexa_stat_core_3: None,
-        preset_hexa_stat_core: None,
-        preset_hexa_stat_core_2: None,
-        preset_hexa_stat_core_3: None,
+        character_hexa_stat_core_4: Some(vec![HexaStatCore {
+            slot_id: Some("3".to_string()),
+            main_stat_name: Some("최종 데미지".to_string()),
+            sub_stat_name_1: Some("공격력".to_string()),
+            sub_stat_name_2: Some("주력스탯".to_string()),
+            main_stat_level: Some(5),
+            sub_stat_level_1: Some(3),
+            sub_stat_level_2: Some(2),
+            stat_grade: Some(10),
+        }]),
+        ..Default::default()
     };
 
     let multi_summary = multi_stat.remaining_materials(20);
-    // Core 1 is grade 20 (0 remaining), Core 2 is grade 10 (10 remaining)
-    assert_eq!(multi_summary.total_remaining_attempts, 10);
-    assert_eq!(multi_summary.min_fragments_remaining, 200);
-    assert_eq!(multi_summary.max_fragments_remaining, 400);
-    assert_eq!(multi_summary.stat_cores_remaining.len(), 1);
+    // Core 1 is grade 20 (0 remaining), Core 2 & Core 4 are grade 10 (10 remaining each)
+    assert_eq!(multi_stat.active_stat_cores().len(), 3);
+    assert_eq!(multi_stat.main_stat_level(4), Some(5));
+    assert_eq!(multi_stat.additional_stat_levels(4), Some((3, 2)));
+    assert_eq!(multi_summary.total_remaining_attempts, 20);
+    assert_eq!(multi_summary.min_fragments_remaining, 400);
+    assert_eq!(multi_summary.max_fragments_remaining, 800);
+    assert_eq!(multi_summary.stat_cores_remaining.len(), 2);
+    assert_eq!(multi_summary.stat_cores_remaining[1].slot_index, 4);
 }
 
 #[test]

@@ -2,11 +2,13 @@
 
 use maplestory_openapi::models::{
     battle_practice::{
-        BattlePracticeCashItemObject, BattlePracticeResult, ReplayId, SkillTimeline,
+        BattlePracticeCashItemObject, BattlePracticeHexaMatrixStatObject, BattlePracticePetObject,
+        BattlePracticeResult, ReplayId, SkillTimeline,
     },
     character::{
         CashItemEquipmentDetail, CharacterBasic, CharacterCashItemEquipment,
-        CharacterItemEquipment, CharacterOcid, CharacterStat,
+        CharacterHexaMatrixStat, CharacterItemEquipment, CharacterOcid, CharacterPetEquipment,
+        CharacterStat, CharacterSymbolEquipment,
     },
     common::SkillGrade,
     history::{CubeHistory, PotentialHistory, SoulPotentialHistory, StarforceHistory},
@@ -16,7 +18,7 @@ use maplestory_openapi::models::{
         UnionRanking,
     },
     scheduler::CharacterStateResponse,
-    union::UserUnionChampion,
+    union::{UserUnionArtifact, UserUnionChampion},
     user::{CharacterList, User},
 };
 
@@ -570,5 +572,280 @@ fn test_battle_practice_cash_item_object_world_share_master_label() {
     assert_eq!(
         master_label[0].cash_item_name.as_deref(),
         Some("마스터 라벨 한벌옷")
+    );
+}
+
+#[test]
+fn test_character_symbol_equipment_authentic_spectrum_2026_12() {
+    let json_data = r#"{
+        "date": "2026-12-17T00:00+09:00",
+        "character_class": "아델",
+        "symbol": [
+            {
+                "symbol_name": "어센틱심볼 : 탈라하트",
+                "symbol_force": "110",
+                "symbol_level": 11,
+                "symbol_authentic_spectrum": [
+                    {
+                        "stat_name": "보스 몬스터 공격 시 데미지",
+                        "stat_level": 5,
+                        "stat_value": "10%"
+                    }
+                ]
+            }
+        ]
+    }"#;
+
+    let equip: CharacterSymbolEquipment =
+        serde_json::from_str(json_data).expect("failed to deserialize symbol equipment");
+    let symbols = equip.symbol.expect("missing symbol");
+    let spectrum = symbols[0]
+        .symbol_authentic_spectrum
+        .as_ref()
+        .expect("missing symbol_authentic_spectrum");
+    assert_eq!(spectrum.len(), 1);
+    assert_eq!(
+        spectrum[0].stat_name.as_deref(),
+        Some("보스 몬스터 공격 시 데미지")
+    );
+    assert_eq!(spectrum[0].stat_level, Some(5));
+    assert_eq!(spectrum[0].stat_value.as_deref(), Some("10%"));
+}
+
+#[test]
+fn test_character_pet_equipment_2026_12_spec_fields() {
+    let json_data = r#"{
+        "date": "2026-12-17T00:00+09:00",
+        "pet_activate_flag": "2",
+        "world_link_pet_1_name": "자석펫 1",
+        "world_link_pet_1_nickname": "링크1",
+        "world_link_pet_1_pet_type": "루나 쁘띠",
+        "world_link_pet_1_equipment_preset_no": 1,
+        "world_link_pet_1_equipment": {
+            "item_name": "루나 쁘띠 장비",
+            "scroll_upgrade": 9,
+            "scroll_upgradable": 0
+        },
+        "world_link_pet_1_auto_skill": {
+            "skill_1": "버프1"
+        },
+        "world_link_pet_1_skill": ["아이템 줍기", "자석"],
+        "world_link_pet_1_date_expire": "2027-01-01T00:00+09:00",
+        "world_link_pet_1_appearance": "미니 핑크빈",
+        "world_link_pet_2_name": "자석펫 2",
+        "world_link_pet_3_name": "자석펫 3",
+        "world_link_pet_equipment_preset": {
+            "preset_no": 1,
+            "slot_no": 1,
+            "item_name": "프리셋 펫장비",
+            "scroll_upgrade": 8
+        },
+        "world_link_petite_luna_pet_skill": [
+            {
+                "skill_name": "루나 쁘띠 세트 효과",
+                "skill_description": "공격력/마력 증가"
+            }
+        ],
+        "pet_look_slot_activate_flag": "1",
+        "pet_look_apply_flag": "1",
+        "pet_1_look": {
+            "pet_name": "외형 펫1",
+            "pet_nickname": "코디펫1",
+            "pet_appearance": "슬라임",
+            "item_name": "외형 펫장비",
+            "item_shape": "리본"
+        },
+        "pet_2_look": null,
+        "pet_3_look": null
+    }"#;
+
+    let pet: CharacterPetEquipment =
+        serde_json::from_str(json_data).expect("failed to deserialize pet equipment");
+    assert_eq!(pet.pet_activate_flag.as_deref(), Some("2"));
+    assert_eq!(pet.world_link_pet_1_name.as_deref(), Some("자석펫 1"));
+    assert_eq!(pet.world_link_pet_1_equipment_preset_no, Some(1));
+    assert_eq!(pet.world_link_pet_2_name.as_deref(), Some("자석펫 2"));
+    assert_eq!(pet.world_link_pet_3_name.as_deref(), Some("자석펫 3"));
+    let preset = pet
+        .world_link_pet_equipment_preset
+        .as_ref()
+        .expect("missing world_link_pet_equipment_preset");
+    assert_eq!(preset.preset_no, Some(1));
+    assert_eq!(preset.item_name.as_deref(), Some("프리셋 펫장비"));
+    let luna = pet
+        .world_link_petite_luna_pet_skill
+        .as_ref()
+        .expect("missing world_link_petite_luna_pet_skill");
+    assert_eq!(luna[0].skill_name.as_deref(), Some("루나 쁘띠 세트 효과"));
+    assert_eq!(pet.pet_look_slot_activate_flag.as_deref(), Some("1"));
+    assert_eq!(pet.pet_look_apply_flag.as_deref(), Some("1"));
+    let look1 = pet.pet_1_look.as_ref().expect("missing pet_1_look");
+    assert_eq!(look1.pet_name.as_deref(), Some("외형 펫1"));
+    assert_eq!(look1.item_shape.as_deref(), Some("리본"));
+}
+
+#[test]
+fn test_character_hexa_matrix_stat_2026_12_spec_fields() {
+    let json_data = r#"{
+        "date": "2026-12-17T00:00+09:00",
+        "character_class": "아델",
+        "character_hexa_stat_core": [],
+        "character_hexa_stat_core_2": [],
+        "character_hexa_stat_core_3": [],
+        "character_hexa_stat_core_4": [
+            {
+                "slot_id": "3",
+                "main_stat_name": "크리티컬 데미지 증가",
+                "sub_stat_name_1": "공격력 증가",
+                "sub_stat_name_2": "보스 데미지 증가",
+                "main_stat_level": 7,
+                "sub_stat_level_1": 5,
+                "sub_stat_level_2": 4,
+                "stat_grade": 16
+            }
+        ],
+        "preset_hexa_stat_core": [],
+        "preset_hexa_stat_core_2": [],
+        "preset_hexa_stat_core_3": [],
+        "preset_hexa_stat_core_4": [
+            {
+                "slot_id": "3",
+                "main_stat_name": "보스 데미지 증가",
+                "main_stat_level": 10,
+                "sub_stat_level_1": 5,
+                "sub_stat_level_2": 5,
+                "stat_grade": 20
+            }
+        ]
+    }"#;
+
+    let hexa_stat: CharacterHexaMatrixStat =
+        serde_json::from_str(json_data).expect("failed to deserialize hexa stat");
+    assert_eq!(hexa_stat.active_stat_cores().len(), 1);
+    assert_eq!(hexa_stat.main_stat_level(4), Some(7));
+    assert_eq!(hexa_stat.additional_stat_levels(4), Some((5, 4)));
+    let prog = hexa_stat.remaining_materials(20);
+    assert_eq!(prog.stat_cores_remaining.len(), 1);
+    assert_eq!(prog.stat_cores_remaining[0].slot_index, 4);
+    assert_eq!(prog.stat_cores_remaining[0].remaining_attempts, 4);
+    let preset4 = hexa_stat
+        .preset_hexa_stat_core_4
+        .as_ref()
+        .expect("missing preset_hexa_stat_core_4");
+    assert_eq!(preset4[0].stat_grade, Some(20));
+}
+
+#[test]
+fn test_union_artifact_2026_12_spec_fields() {
+    let json_data = r#"{
+        "date": "2026-12-17T00:00+09:00",
+        "union_artifact_effect": [
+            {"name": "보스 몬스터 공격 시 데미지 15.00% 증가", "level": 10}
+        ],
+        "union_artifact_crystal": [
+            {
+                "name": "크리스탈 : 주황",
+                "validity_flag": null,
+                "date_expire": null,
+                "level": 5,
+                "crystal_option_name_1": "올스탯 증가",
+                "crystal_option_name_2": "공격력/마력 증가",
+                "crystal_option_name_3": "보스 몬스터 공격 시 데미지 증가"
+            }
+        ],
+        "union_artifact_remain_ap": 0,
+        "use_preset_no": 2,
+        "union_artifact_preset_1": {
+            "union_artifact_effect": [
+                {"name": "아이템 드롭률 12% 증가", "level": 6}
+            ],
+            "union_artifact_crystal": [],
+            "union_artifact_remain_ap": 2
+        },
+        "union_artifact_preset_2": {
+            "union_artifact_effect": [
+                {"name": "보스 몬스터 공격 시 데미지 15.00% 증가", "level": 10}
+            ],
+            "union_artifact_crystal": [
+                {
+                    "name": "크리스탈 : 주황",
+                    "level": 5,
+                    "crystal_option_name_1": "보스 몬스터 공격 시 데미지 증가"
+                }
+            ],
+            "union_artifact_remain_ap": 0
+        },
+        "union_artifact_preset_3": {
+            "union_artifact_effect": [],
+            "union_artifact_crystal": [],
+            "union_artifact_remain_ap": 10
+        }
+    }"#;
+
+    let artifact: UserUnionArtifact =
+        serde_json::from_str(json_data).expect("failed to deserialize union artifact");
+    assert!(artifact.is_active());
+    assert_eq!(artifact.use_preset_no, Some(2));
+    let active_preset = artifact.active_preset(None).expect("missing active preset");
+    assert_eq!(active_preset.union_artifact_remain_ap, Some(0));
+    let preset1 = artifact.active_preset(Some(1)).expect("missing preset 1");
+    assert_eq!(preset1.union_artifact_remain_ap, Some(2));
+    let preset1_stats = preset1.total_artifact_stats();
+    assert_eq!(preset1_stats.get("아이템 드롭률").copied(), Some(12.0));
+}
+
+#[test]
+fn test_battle_practice_2026_12_spec_fields() {
+    let pet_json = r#"{
+        "pet_activate_flag": "2",
+        "world_link_pet_1_name": "연무장 링크 펫1",
+        "world_link_pet_2_name": "연무장 링크 펫2",
+        "world_link_pet_3_name": "연무장 링크 펫3",
+        "world_link_petite_luna_pet_skill": [
+            {"skill_name": "루나 쁘띠 스킬"}
+        ]
+    }"#;
+    let pet_obj: BattlePracticePetObject =
+        serde_json::from_str(pet_json).expect("failed to deserialize battle practice pet obj");
+    assert_eq!(pet_obj.pet_activate_flag.as_deref(), Some("2"));
+    assert_eq!(
+        pet_obj.world_link_pet_1_name.as_deref(),
+        Some("연무장 링크 펫1")
+    );
+    assert_eq!(
+        pet_obj.world_link_pet_3_name.as_deref(),
+        Some("연무장 링크 펫3")
+    );
+    assert_eq!(
+        pet_obj
+            .world_link_petite_luna_pet_skill
+            .as_ref()
+            .unwrap()[0]
+            .skill_name
+            .as_deref(),
+        Some("루나 쁘띠 스킬")
+    );
+
+    let hexa_json = r#"{
+        "character_hexa_stat_core": [
+            {"slot_id": "0", "main_stat_name": "크리티컬 데미지 증가", "stat_grade": 20}
+        ],
+        "character_hexa_stat_core_4": [
+            {"slot_id": "3", "main_stat_name": "보스 데미지 증가", "stat_grade": 20}
+        ]
+    }"#;
+    let hexa_obj: BattlePracticeHexaMatrixStatObject =
+        serde_json::from_str(hexa_json).expect("failed to deserialize battle practice hexa stat");
+    assert_eq!(
+        hexa_obj.character_hexa_stat_core_1.as_ref().unwrap()[0]
+            .main_stat_name
+            .as_deref(),
+        Some("크리티컬 데미지 증가")
+    );
+    assert_eq!(
+        hexa_obj.character_hexa_stat_core_4.as_ref().unwrap()[0]
+            .main_stat_name
+            .as_deref(),
+        Some("보스 데미지 증가")
     );
 }

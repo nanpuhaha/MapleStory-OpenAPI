@@ -22,7 +22,8 @@ pub struct UserUnion {
     pub union_artifact_level: Option<i64>,
     /// Union artifact current EXP
     pub union_artifact_exp: Option<i64>,
-    /// Union artifact points
+    /// Union artifact points (unused since 2026-12-17; returns null after that date)
+    #[deprecated(note = "Unused since 2026-12-17; returns null for dates after 2026-12-17")]
     pub union_artifact_point: Option<i64>,
 }
 
@@ -104,7 +105,7 @@ pub struct UnionStateStatPreset {
 // ─── Union Artifact ──────────────────────────────────────────────────────────
 
 /// Response from `GET /maplestory/v1/user/union-artifact`.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct UserUnionArtifact {
     /// Query reference date (KST)
     pub date: Option<String>,
@@ -114,10 +115,44 @@ pub struct UserUnionArtifact {
     pub union_artifact_crystal: Option<Vec<UnionArtifactCrystal>>,
     /// Remaining AP
     pub union_artifact_remain_ap: Option<i64>,
+    /// Currently active preset number
+    pub use_preset_no: Option<i64>,
+    /// Artifact preset 1
+    pub union_artifact_preset_1: Option<UnionArtifactPreset>,
+    /// Artifact preset 2
+    pub union_artifact_preset_2: Option<UnionArtifactPreset>,
+    /// Artifact preset 3
+    pub union_artifact_preset_3: Option<UnionArtifactPreset>,
+}
+
+/// A Union artifact preset slot.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UnionArtifactPreset {
+    /// Artifact effects in this preset
+    pub union_artifact_effect: Option<Vec<UnionArtifactEffect>>,
+    /// Artifact crystals in this preset
+    pub union_artifact_crystal: Option<Vec<UnionArtifactPresetCrystal>>,
+    /// Remaining AP in this preset
+    pub union_artifact_remain_ap: Option<i64>,
+}
+
+/// A Union artifact crystal within a preset slot.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct UnionArtifactPresetCrystal {
+    /// Crystal name (e.g. "크리스탈 : 주황")
+    pub name: Option<String>,
+    /// Crystal level
+    pub level: Option<i64>,
+    /// Option 1 name
+    pub crystal_option_name_1: Option<String>,
+    /// Option 2 name
+    pub crystal_option_name_2: Option<String>,
+    /// Option 3 name
+    pub crystal_option_name_3: Option<String>,
 }
 
 /// A single Union artifact effect.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct UnionArtifactEffect {
     /// Effect name and value description
     pub name: Option<String>,
@@ -126,13 +161,15 @@ pub struct UnionArtifactEffect {
 }
 
 /// A Union artifact crystal.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct UnionArtifactCrystal {
     /// Crystal name (e.g. "크리스탈 : 주황")
     pub name: Option<String>,
-    /// Validity flag ("0" = active, "1" = expired)
+    /// Validity flag ("0" = active, "1" = expired; unused since 2026-12-17)
+    #[deprecated(note = "Unused since 2026-12-17; returns null for dates after 2026-12-17")]
     pub validity_flag: Option<String>,
-    /// Expiration date (KST)
+    /// Expiration date (KST; unused since 2026-12-17)
+    #[deprecated(note = "Unused since 2026-12-17; returns null for dates after 2026-12-17")]
     pub date_expire: Option<String>,
     /// Crystal level
     pub level: Option<i64>,
@@ -322,6 +359,18 @@ impl UnionRaiderPreset {
 }
 
 impl UserUnionArtifact {
+    /// Retrieve an Artifact preset by preset number (`1..=3`), or the currently active preset
+    /// (`use_preset_no`) when `preset_no` is `None`.
+    pub fn active_preset(&self, preset_no: Option<u8>) -> Option<&UnionArtifactPreset> {
+        let target = preset_no.or_else(|| self.use_preset_no.and_then(|n| u8::try_from(n).ok()))?;
+        match target {
+            1 => self.union_artifact_preset_1.as_ref(),
+            2 => self.union_artifact_preset_2.as_ref(),
+            3 => self.union_artifact_preset_3.as_ref(),
+            _ => None,
+        }
+    }
+
     /// Returns true if the artifact currently has active effects.
     ///
     /// If crystals are present, at least one crystal must not be expired.
@@ -396,9 +445,32 @@ impl UserUnionArtifact {
     }
 }
 
+impl UnionArtifactPreset {
+    /// Parse and summarize all bonus numbers across artifact effects in this preset.
+    pub fn total_artifact_stats(&self) -> std::collections::HashMap<String, f64> {
+        accumulate_stat_descriptions(
+            self.union_artifact_effect
+                .as_deref()
+                .unwrap_or(&[])
+                .iter()
+                .filter_map(|effect| effect.name.as_deref())
+                .filter(|name| !name.trim().is_empty()),
+        )
+    }
+
+    /// Parse and summarize all bonus numbers across artifact effects in this preset,
+    /// keyed by [`StatType`](crate::models::character::StatType).
+    pub fn total_artifact_stats_typed(
+        &self,
+    ) -> std::collections::HashMap<crate::models::character::StatType, f64> {
+        to_typed_stat_map(self.total_artifact_stats())
+    }
+}
+
 impl UnionArtifactCrystal {
     /// Returns true if this crystal is expired according to its `validity_flag` ("1")
     /// or if its `date_expire` timestamp has already passed.
+    #[allow(deprecated)]
     pub fn is_expired(&self) -> bool {
         if self.validity_flag.as_deref() == Some("1") {
             return true;
