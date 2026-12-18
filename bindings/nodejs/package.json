@@ -1,6 +1,6 @@
 {
   "name": "maplestory-api",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "High-performance Node.js bindings for NEXON MapleStory OpenAPI, powered by Rust",
   "main": "index.js",
   "types": "index.d.ts",

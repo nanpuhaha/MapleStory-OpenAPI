@@ -1,6 +1,6 @@
 [package]
 name = "maplestory-openapi-nodejs"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Node.js bindings for NEXON MapleStory OpenAPI via napi-rs"
 license = "MIT"

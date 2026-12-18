@@ -1003,7 +1003,7 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
 name = "maple-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "maplestory-openapi",
@@ -1014,7 +1014,7 @@ dependencies = [
 
 [[package]]
 name = "maplestory-api-python"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "maplestory-openapi",
  "pyo3",
@@ -1026,7 +1026,7 @@ dependencies = [
 
 [[package]]
 name = "maplestory-openapi"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "dotenvy",
@@ -1047,7 +1047,7 @@ dependencies = [
 
 [[package]]
 name = "maplestory-openapi-c"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "maplestory-openapi",
@@ -1059,7 +1059,7 @@ dependencies = [
 
 [[package]]
 name = "maplestory-openapi-nodejs"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "maplestory-openapi",
  "napi",
@@ -1070,7 +1070,7 @@ dependencies = [
 
 [[package]]
 name = "maplestory-openapi-wasm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "maplestory-openapi",
  "serde",

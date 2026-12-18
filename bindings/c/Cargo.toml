@@ -1,6 +1,6 @@
 [package]
 name = "maplestory-openapi-c"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "C-ABI FFI bindings for NEXON MapleStory OpenAPI, for C, C++, C#, Go, and Mobile"
 license = "MIT"

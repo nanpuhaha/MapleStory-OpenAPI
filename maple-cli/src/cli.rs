@@ -5,7 +5,7 @@ use std::path::PathBuf;
 #[command(
     name = "maple",
     author = "MapleStory OpenAPI Contributors",
-    version = "0.1.0",
+    version,
     about = "Lightweight terminal CLI utility for MapleStory OpenAPI",
     long_about = "A fast, ergonomic command-line tool for MapleStory players and developers.\nQuery character profiles, render avatars, compare specs, and calculate Starforce expected costs."
 )]
