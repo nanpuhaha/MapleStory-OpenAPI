@@ -4449,9 +4449,9 @@
               "description": "한국어",
               "categoryName": "캐릭터 정보 조회",
               "represent": true,
-              "filePath": "/maplestory/14_ko_script20261119040046.yaml",
-              "fileName": "14_ko_script20261119040046.yaml",
-              "fileUrl": "https://openapi.nexon.com/static/api/maplestory/14_ko_script20261119040046.yaml"
+              "filePath": "/maplestory/14_ko_script20261217040633.yaml",
+              "fileName": "14_ko_script20261217040633.yaml",
+              "fileUrl": "https://openapi.nexon.com/static/api/maplestory/14_ko_script20261217040633.yaml"
             }
           ]
         },
@@ -4468,9 +4468,9 @@
               "description": "한국어",
               "categoryName": "유니온 정보 조회",
               "represent": true,
-              "filePath": "/maplestory/15_ko_script20260618050040.yaml",
-              "fileName": "15_ko_script20260618050040.yaml",
-              "fileUrl": "https://openapi.nexon.com/static/api/maplestory/15_ko_script20260618050040.yaml"
+              "filePath": "/maplestory/15_ko_script20261217040349.yaml",
+              "fileName": "15_ko_script20261217040349.yaml",
+              "fileUrl": "https://openapi.nexon.com/static/api/maplestory/15_ko_script20261217040349.yaml"
             }
           ]
         },
@@ -4506,9 +4506,9 @@
               "description": "한국어",
               "categoryName": "연무장 정보 조회",
               "represent": true,
-              "filePath": "/maplestory/59_ko_script20261022041825.yaml",
-              "fileName": "59_ko_script20261022041825.yaml",
-              "fileUrl": "https://openapi.nexon.com/static/api/maplestory/59_ko_script20261022041825.yaml"
+              "filePath": "/maplestory/59_ko_script20261217041428.yaml",
+              "fileName": "59_ko_script20261217041428.yaml",
+              "fileUrl": "https://openapi.nexon.com/static/api/maplestory/59_ko_script20261217041428.yaml"
             }
           ]
         },
