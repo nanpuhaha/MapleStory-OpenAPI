@@ -101,4 +101,7 @@ pub use models::union::{
     UnionChampionInfo, UnionRaiderPreset, UserUnion, UserUnionArtifact, UserUnionChampion,
     UserUnionRaider,
 };
-pub use models::user::{AccountSummary, User};
+pub use models::user::{
+    AccountSummary, Achievement, AchievementAccountInfo, AchievementAchieveItem, CharacterList,
+    CharacterListItem, User,
+};

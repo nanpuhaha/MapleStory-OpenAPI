@@ -903,6 +903,25 @@ pub struct AndroidPreset {
 
 // ─── Pet Equipment ────────────────────────────────────────────────────────────
 
+fn deserialize_opt_one_or_many<'de, D, T>(deserializer: D) -> Result<Option<Vec<T>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::Deserialize<'de>,
+{
+    #[derive(serde::Deserialize)]
+    #[serde(untagged)]
+    enum OneOrMany<T> {
+        Many(Vec<T>),
+        One(T),
+    }
+
+    let opt = Option::<OneOrMany<T>>::deserialize(deserializer)?;
+    Ok(opt.map(|v| match v {
+        OneOrMany::Many(items) => items,
+        OneOrMany::One(item) => vec![item],
+    }))
+}
+
 /// Response from `GET /maplestory/v1/character/pet-equipment`.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CharacterPetEquipment {
@@ -983,7 +1002,8 @@ pub struct CharacterPetEquipment {
     pub world_share_pet_3_date_expire: Option<String>,
     pub world_share_pet_3_appearance: Option<String>,
     pub world_share_pet_3_appearance_icon: Option<String>,
-    pub world_share_pet_equipment_preset: Option<WorldSharePetEquipmentPreset>,
+    #[serde(default, deserialize_with = "deserialize_opt_one_or_many")]
+    pub world_share_pet_equipment_preset: Option<Vec<WorldSharePetEquipmentPreset>>,
     /// 루나 쁘띠 펫 스킬
     pub petite_luna_pet_skill: Option<Vec<PetiteLunaPetSkill>>,
     // World link pets (챌린저스 월드 링크 펫)
@@ -1023,7 +1043,8 @@ pub struct CharacterPetEquipment {
     pub world_link_pet_3_date_expire: Option<String>,
     pub world_link_pet_3_appearance: Option<String>,
     pub world_link_pet_3_appearance_icon: Option<String>,
-    pub world_link_pet_equipment_preset: Option<WorldLinkPetEquipmentPreset>,
+    #[serde(default, deserialize_with = "deserialize_opt_one_or_many")]
+    pub world_link_pet_equipment_preset: Option<Vec<WorldLinkPetEquipmentPreset>>,
     /// 월드 링크 루나 쁘띠 펫 스킬
     pub world_link_petite_luna_pet_skill: Option<Vec<PetiteLunaPetSkill>>,
     /// Pet appearance slot activation flag ("0": inactive, "1": active)

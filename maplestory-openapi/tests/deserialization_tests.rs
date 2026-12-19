@@ -3,7 +3,7 @@
 use maplestory_openapi::models::{
     battle_practice::{
         BattlePracticeCashItemObject, BattlePracticeHexaMatrixStatObject, BattlePracticePetObject,
-        BattlePracticeResult, ReplayId, SkillTimeline,
+        BattlePracticeResult, BattlePracticeSkillObject, ReplayId, SkillTimeline,
     },
     character::{
         CashItemEquipmentDetail, CharacterBasic, CharacterCashItemEquipment,
@@ -19,7 +19,7 @@ use maplestory_openapi::models::{
     },
     scheduler::CharacterStateResponse,
     union::{UserUnionArtifact, UserUnionChampion},
-    user::{CharacterList, User},
+    user::{Achievement, CharacterList, User},
 };
 
 #[test]
@@ -119,6 +119,7 @@ fn test_character_list_deserialization() {
                 "account_id": "acc-1",
                 "character_list": [
                     {
+                        "ocid": "ocid-char-1",
                         "character_name": "캐릭터1",
                         "world_name": "루나",
                         "character_class": "비숍",
@@ -134,8 +135,44 @@ fn test_character_list_deserialization() {
     let accounts = list.account_list.unwrap();
     assert_eq!(accounts.len(), 1);
     let chars = accounts[0].character_list.as_ref().unwrap();
+    assert_eq!(chars[0].ocid.as_deref(), Some("ocid-char-1"));
     assert_eq!(chars[0].character_name.as_deref(), Some("캐릭터1"));
     assert_eq!(chars[0].character_level, Some(280));
+}
+
+#[test]
+fn test_user_achievement_deserialization() {
+    let json_data = r#"{
+        "account_list": [
+            {
+                "account_id": "acc-1",
+                "achievement_achieve": [
+                    {
+                        "achievement_name": "[메이플] 첫 걸음",
+                        "achievement_description": "레벨 10 달성"
+                    },
+                    {
+                        "achievement_name": "[보스] 자쿰 격파",
+                        "achievement_description": "자쿰 처치"
+                    }
+                ]
+            }
+        ]
+    }"#;
+
+    let ach: Achievement =
+        serde_json::from_str(json_data).expect("failed to deserialize user achievement");
+    let accounts = ach.account_list.as_ref().expect("missing account_list");
+    assert_eq!(accounts.len(), 1);
+    let items = accounts[0]
+        .achievement_achieve
+        .as_ref()
+        .expect("missing achievement_achieve");
+    assert_eq!(
+        items[0].achievement_name.as_deref(),
+        Some("[메이플] 첫 걸음")
+    );
+    assert_eq!(ach.total_achieved_count(), 2);
 }
 
 #[test]
@@ -666,12 +703,13 @@ fn test_character_pet_equipment_2026_12_spec_fields() {
     assert_eq!(pet.world_link_pet_1_equipment_preset_no, Some(1));
     assert_eq!(pet.world_link_pet_2_name.as_deref(), Some("자석펫 2"));
     assert_eq!(pet.world_link_pet_3_name.as_deref(), Some("자석펫 3"));
-    let preset = pet
+    let presets = pet
         .world_link_pet_equipment_preset
         .as_ref()
         .expect("missing world_link_pet_equipment_preset");
-    assert_eq!(preset.preset_no, Some(1));
-    assert_eq!(preset.item_name.as_deref(), Some("프리셋 펫장비"));
+    assert_eq!(presets.len(), 1);
+    assert_eq!(presets[0].preset_no, Some(1));
+    assert_eq!(presets[0].item_name.as_deref(), Some("프리셋 펫장비"));
     let luna = pet
         .world_link_petite_luna_pet_skill
         .as_ref()
@@ -682,6 +720,31 @@ fn test_character_pet_equipment_2026_12_spec_fields() {
     let look1 = pet.pet_1_look.as_ref().expect("missing pet_1_look");
     assert_eq!(look1.pet_name.as_deref(), Some("외형 펫1"));
     assert_eq!(look1.item_shape.as_deref(), Some("리본"));
+
+    // Live API returns arrays for world_share_pet_equipment_preset and world_link_pet_equipment_preset
+    let array_json = r#"{
+        "world_share_pet_equipment_preset": [
+            {"preset_no": 1, "slot_no": 1, "item_name": "자체 발광 포니", "scroll_upgrade": 8},
+            {"preset_no": 1, "slot_no": 2, "item_name": "포니 리본", "scroll_upgrade": 7}
+        ],
+        "world_link_pet_equipment_preset": []
+    }"#;
+    let pet_arr: CharacterPetEquipment =
+        serde_json::from_str(array_json).expect("failed to deserialize array pet presets");
+    let share_presets = pet_arr
+        .world_share_pet_equipment_preset
+        .as_ref()
+        .expect("missing world_share_pet_equipment_preset");
+    assert_eq!(share_presets.len(), 2);
+    assert_eq!(share_presets[0].item_name.as_deref(), Some("자체 발광 포니"));
+    assert_eq!(
+        pet_arr
+            .world_link_pet_equipment_preset
+            .as_ref()
+            .expect("missing empty vec")
+            .len(),
+        0
+    );
 }
 
 #[test]
@@ -848,4 +911,28 @@ fn test_battle_practice_2026_12_spec_fields() {
             .as_deref(),
         Some("보스 데미지 증가")
     );
+
+    let skill_json = r#"{
+        "character_skill": [
+            {
+                "skill_name": "블레이드 퓨리-리인포스",
+                "skill_description": "데미지를 증가시킨다.",
+                "skill_level": 1,
+                "skill_effect": "데미지 20% 증가",
+                "skill_icon": "https://example.com/skill.png"
+            }
+        ]
+    }"#;
+    let skill_obj: BattlePracticeSkillObject =
+        serde_json::from_str(skill_json).expect("failed to deserialize battle practice skill obj");
+    let skills = skill_obj
+        .character_skill
+        .as_ref()
+        .expect("missing character_skill");
+    assert_eq!(skills.len(), 1);
+    assert_eq!(
+        skills[0].skill_name.as_deref(),
+        Some("블레이드 퓨리-리인포스")
+    );
+    assert_eq!(skills[0].skill_level, Some(1));
 }

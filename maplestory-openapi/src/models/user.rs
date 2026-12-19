@@ -11,14 +11,14 @@ use serde::{Deserialize, Serialize};
 /// Response from `GET /maplestory/v1/character/list`.
 ///
 /// Returns the list of characters belonging to the authenticated account.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CharacterList {
     /// Account information
     pub account_list: Option<Vec<AccountInfo>>,
 }
 
 /// Account information containing characters.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct AccountInfo {
     /// Account identifier
     pub account_id: Option<String>,
@@ -27,8 +27,10 @@ pub struct AccountInfo {
 }
 
 /// A single character entry in the character list.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CharacterListItem {
+    /// Character identifier (OCID)
+    pub ocid: Option<String>,
     /// Character name
     pub character_name: Option<String>,
     /// World name
@@ -42,8 +44,10 @@ pub struct CharacterListItem {
 // ─── Achievement ─────────────────────────────────────────────────────────────
 
 /// Response from `GET /maplestory/v1/user/achievement`.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Achievement {
+    /// Account-scoped achievement entries returned by the live API
+    pub account_list: Option<Vec<AchievementAccountInfo>>,
     /// Query reference date (KST)
     pub date: Option<String>,
     /// Total achievement score
@@ -54,8 +58,42 @@ pub struct Achievement {
     pub achievement_list: Option<Vec<AchievementItem>>,
 }
 
+impl Achievement {
+    /// Returns the total count of achieved achievements across all accounts,
+    /// falling back to `achievement_list` length if `account_list` is absent.
+    pub fn total_achieved_count(&self) -> usize {
+        if let Some(accounts) = self.account_list.as_deref() {
+            accounts
+                .iter()
+                .filter_map(|acc| acc.achievement_achieve.as_deref())
+                .map(|items| items.len())
+                .sum()
+        } else {
+            self.achievement_list.as_deref().map_or(0, |list| list.len())
+        }
+    }
+}
+
+/// Account-scoped achievement list entry from `GET /maplestory/v1/user/achievement`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AchievementAccountInfo {
+    /// Account identifier
+    pub account_id: Option<String>,
+    /// List of achieved achievements for this account
+    pub achievement_achieve: Option<Vec<AchievementAchieveItem>>,
+}
+
+/// A single achieved achievement entry returned by `GET /maplestory/v1/user/achievement`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AchievementAchieveItem {
+    /// Achievement name
+    pub achievement_name: Option<String>,
+    /// Achievement description
+    pub achievement_description: Option<String>,
+}
+
 /// A single achievement entry.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct AchievementItem {
     /// Achievement title
     pub achievement_title: Option<String>,
@@ -135,6 +173,14 @@ impl AccountSummary {
     /// Total achievement score if available.
     pub fn achievement_points(&self) -> Option<i64> {
         self.achievement.as_ref().and_then(|a| a.achievement_point)
+    }
+
+    /// Total achieved achievement count across all accounts.
+    pub fn achieved_count(&self) -> usize {
+        self.achievement
+            .as_ref()
+            .map(|a| a.total_achieved_count())
+            .unwrap_or(0)
     }
 
     /// Union level of the main (highest-level) character if available.

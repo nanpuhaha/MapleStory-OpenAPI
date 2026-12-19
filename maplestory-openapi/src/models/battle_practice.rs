@@ -10,11 +10,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::models::{
     character::{
-        AbilityInfo, CashItemEquipmentDetail, CharacterPropensity, CharacterSkill, FinalStatEntry,
+        AbilityInfo, CashItemEquipmentDetail, CharacterPropensity, FinalStatEntry,
         HexaCoreEquipment, HexaStatCore, HyperStatEntry, ItemEquipmentDetail, LinkSkillPresetItem,
         OtherStatEntry, PetiteLunaPetSkill, SetEffectInfo, SymbolEquipmentDetail, VCoreEquipment,
     },
-    common::{PetAutoSkill, PetItemEquipment},
+    common::{PetAutoSkill, PetItemEquipment, SkillDetail},
     guild::GuildSkill,
     union::{UnionArtifactEffect, UnionChampionBadgeInfo},
 };
@@ -321,9 +321,9 @@ pub struct BattlePracticePetObject {
 }
 
 /// Skill object.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct BattlePracticeSkillObject {
-    pub character_skill: Option<Vec<CharacterSkill>>,
+    pub character_skill: Option<Vec<SkillDetail>>,
 }
 
 /// Link skill object.
