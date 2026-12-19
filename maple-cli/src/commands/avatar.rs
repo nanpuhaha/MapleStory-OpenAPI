@@ -16,7 +16,10 @@ pub async fn run(
         AvatarFormat::Png => {
             let basic = client.character().get_by_name(&args.name).await?;
             let img_url = basic.character_image.ok_or_else(|| {
-                format!("Character '{}' does not have a character image URL.", args.name)
+                format!(
+                    "Character '{}' does not have a character image URL.",
+                    args.name
+                )
             })?;
             let avatar_code = AvatarCode::from_url_or_code(&img_url)?;
 
@@ -29,7 +32,10 @@ pub async fn run(
                 .emotion(emotion)
                 .weapon_motion(wmotion);
 
-            let raw_bytes = client.avatar().fetch_frame_bytes(&avatar_code, &query).await?;
+            let raw_bytes = client
+                .avatar()
+                .fetch_frame_bytes(&avatar_code, &query)
+                .await?;
             (raw_bytes, "png")
         }
         AvatarFormat::Gif => {

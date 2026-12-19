@@ -7,10 +7,7 @@ pub async fn run(
     client: &MapleStoryClient,
     args: &CharArgs,
 ) -> Result<(), Box<dyn Error + Send + Sync>> {
-    let dashboard = client
-        .character()
-        .get_dashboard_by_name(&args.name)
-        .await?;
+    let dashboard = client.character().get_dashboard_by_name(&args.name).await?;
 
     if args.json {
         println!("{}", serde_json::to_string_pretty(&dashboard)?);
@@ -31,15 +28,27 @@ pub async fn run(
 
     let combat = dashboard.combat_analytics();
     println!(" {BOLD_WHITE}[Combat & Stats]{RESET}");
-    println!("   Combat Power (전투력) : {BOLD_GREEN}{:>12}{RESET}", format_number(combat.combat_power));
+    println!(
+        "   Combat Power (전투력) : {BOLD_GREEN}{:>12}{RESET}",
+        format_number(combat.combat_power)
+    );
     println!("   Damage                : {:>11.2}%", combat.damage);
     println!("   Boss Damage           : {:>11.2}%", combat.boss_damage);
-    println!("   Ignore Enemy DEF (IED): {:>11.2}%", combat.ignore_monster_armor);
-    println!("   Critical Damage       : {:>11.2}%", combat.critical_damage);
+    println!(
+        "   Ignore Enemy DEF (IED): {:>11.2}%",
+        combat.ignore_monster_armor
+    );
+    println!(
+        "   Critical Damage       : {:>11.2}%",
+        combat.critical_damage
+    );
     println!("   Critical Rate         : {:>11.2}%", combat.critical_rate);
     println!("{DIM}--------------------------------------------------------{RESET}");
     println!(" {BOLD_WHITE}[Force & Equipment]{RESET}");
-    println!("   Starforce Total       : {BOLD_YELLOW}{:>12} stars{RESET}", combat.total_starforce);
+    println!(
+        "   Starforce Total       : {BOLD_YELLOW}{:>12} stars{RESET}",
+        combat.total_starforce
+    );
     println!("   Arcane Force          : {:>12}", combat.arcane_force);
     println!("   Authentic Force       : {:>12}", combat.authentic_force);
     if let Some(floor) = combat.dojang_best_floor {
@@ -54,7 +63,10 @@ pub async fn run(
         println!(
             "   Cores Active: {} (Maxed: {})",
             cores.len(),
-            cores.iter().filter(|c| c.hexa_core_level >= Some(30)).count()
+            cores
+                .iter()
+                .filter(|c| c.hexa_core_level >= Some(30))
+                .count()
         );
         println!(
             "   Remaining Materials   : {} Sol Erda / {} Fragments",

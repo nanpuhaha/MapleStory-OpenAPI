@@ -3,7 +3,7 @@
 [![Crates.io](https://img.shields.io/crates/v/maplestory-openapi.svg)](https://crates.io/crates/maplestory-openapi)
 [![Docs.rs](https://docs.rs/maplestory-openapi/badge.svg)](https://docs.rs/maplestory-openapi)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
-[![CI](https://github.com/nanpuhaha/MapleStory-OpenAPI-Rust/actions/workflows/ci.yml/badge.svg)](https://github.com/nanpuhaha/MapleStory-OpenAPI-Rust/actions)
+[![CI](https://github.com/nanpuhaha/MapleStory-OpenAPI/actions/workflows/ci.yml/badge.svg)](https://github.com/nanpuhaha/MapleStory-OpenAPI/actions)
 
 [NEXON MapleStory OpenAPI](https://openapi.nexon.com/ko/game/maplestory/)의 고성능·인체공학적(Ergonomic) Rust 클라이언트 라이브러리이자 **다국어 네이티브 SDK 코어(Python, Node.js, C#, Go, WASM, 모바일)**입니다.  
 공식 OpenAPI 스펙을 100% 준수하면서도, 실제 메이플스토리 캐릭터 정보/스펙 분석 사이트·디스코드 봇·데이터 분석 도구를 개발할 때 필요한 **실무 편의 기능(계층형 도메인 서브클라이언트, 코디/외형 자동 합성, 잠재능력/성장 도메인 헬퍼, 길드/계정 종합 애그리게이터, 자동 페이지네이션 히스토리 스트림, 아바타 모션 GIF 생성)**을 강력하게 지원합니다.

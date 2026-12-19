@@ -266,8 +266,16 @@ pub fn encode_spritesheet(
         decoded_images.push(img.to_rgba8());
     }
 
-    let max_frame_w = decoded_images.iter().map(|img| img.width()).max().unwrap_or(0);
-    let max_frame_h = decoded_images.iter().map(|img| img.height()).max().unwrap_or(0);
+    let max_frame_w = decoded_images
+        .iter()
+        .map(|img| img.width())
+        .max()
+        .unwrap_or(0);
+    let max_frame_h = decoded_images
+        .iter()
+        .map(|img| img.height())
+        .max()
+        .unwrap_or(0);
     let frame_count = frames.len();
     let cols = columns
         .unwrap_or_else(|| (frame_count as f64).sqrt().ceil().max(1.0) as u32)
@@ -728,34 +736,114 @@ impl AnimationPreset {
     pub fn frames(&self) -> Vec<AnimationFrame> {
         match self {
             Self::Stand => vec![
-                AnimationFrame::new(AvatarAction::Stand1, AvatarEmotion::Default, WeaponMotion::Default, 500),
-                AnimationFrame::new(AvatarAction::Stand2, AvatarEmotion::Default, WeaponMotion::Default, 500),
+                AnimationFrame::new(
+                    AvatarAction::Stand1,
+                    AvatarEmotion::Default,
+                    WeaponMotion::Default,
+                    500,
+                ),
+                AnimationFrame::new(
+                    AvatarAction::Stand2,
+                    AvatarEmotion::Default,
+                    WeaponMotion::Default,
+                    500,
+                ),
             ],
             Self::Walk => vec![
-                AnimationFrame::new(AvatarAction::Walk1, AvatarEmotion::Default, WeaponMotion::Default, 250),
-                AnimationFrame::new(AvatarAction::Walk2, AvatarEmotion::Default, WeaponMotion::Default, 250),
+                AnimationFrame::new(
+                    AvatarAction::Walk1,
+                    AvatarEmotion::Default,
+                    WeaponMotion::Default,
+                    250,
+                ),
+                AnimationFrame::new(
+                    AvatarAction::Walk2,
+                    AvatarEmotion::Default,
+                    WeaponMotion::Default,
+                    250,
+                ),
             ],
             Self::Jump => vec![
-                AnimationFrame::new(AvatarAction::Stand1, AvatarEmotion::Default, WeaponMotion::Default, 300),
-                AnimationFrame::new(AvatarAction::Jump, AvatarEmotion::Default, WeaponMotion::Default, 600),
+                AnimationFrame::new(
+                    AvatarAction::Stand1,
+                    AvatarEmotion::Default,
+                    WeaponMotion::Default,
+                    300,
+                ),
+                AnimationFrame::new(
+                    AvatarAction::Jump,
+                    AvatarEmotion::Default,
+                    WeaponMotion::Default,
+                    600,
+                ),
             ],
-            Self::Sit => vec![AnimationFrame::new(AvatarAction::Sit, AvatarEmotion::Default, WeaponMotion::Default, 1000)],
-            Self::Prone => vec![AnimationFrame::new(AvatarAction::Prone, AvatarEmotion::Default, WeaponMotion::Default, 1000)],
+            Self::Sit => vec![AnimationFrame::new(
+                AvatarAction::Sit,
+                AvatarEmotion::Default,
+                WeaponMotion::Default,
+                1000,
+            )],
+            Self::Prone => vec![AnimationFrame::new(
+                AvatarAction::Prone,
+                AvatarEmotion::Default,
+                WeaponMotion::Default,
+                1000,
+            )],
             Self::Fly => vec![
-                AnimationFrame::new(AvatarAction::Fly, AvatarEmotion::Default, WeaponMotion::Default, 500),
-                AnimationFrame::new(AvatarAction::Stand1, AvatarEmotion::Default, WeaponMotion::Default, 500),
+                AnimationFrame::new(
+                    AvatarAction::Fly,
+                    AvatarEmotion::Default,
+                    WeaponMotion::Default,
+                    500,
+                ),
+                AnimationFrame::new(
+                    AvatarAction::Stand1,
+                    AvatarEmotion::Default,
+                    WeaponMotion::Default,
+                    500,
+                ),
             ],
             Self::Climb => vec![
-                AnimationFrame::new(AvatarAction::Ladder, AvatarEmotion::Default, WeaponMotion::Default, 300),
-                AnimationFrame::new(AvatarAction::Rope, AvatarEmotion::Default, WeaponMotion::Default, 300),
+                AnimationFrame::new(
+                    AvatarAction::Ladder,
+                    AvatarEmotion::Default,
+                    WeaponMotion::Default,
+                    300,
+                ),
+                AnimationFrame::new(
+                    AvatarAction::Rope,
+                    AvatarEmotion::Default,
+                    WeaponMotion::Default,
+                    300,
+                ),
             ],
             Self::Blink => vec![
-                AnimationFrame::new(AvatarAction::Stand1, AvatarEmotion::Default, WeaponMotion::Default, 800),
-                AnimationFrame::new(AvatarAction::Stand1, AvatarEmotion::Blink, WeaponMotion::Default, 200),
+                AnimationFrame::new(
+                    AvatarAction::Stand1,
+                    AvatarEmotion::Default,
+                    WeaponMotion::Default,
+                    800,
+                ),
+                AnimationFrame::new(
+                    AvatarAction::Stand1,
+                    AvatarEmotion::Blink,
+                    WeaponMotion::Default,
+                    200,
+                ),
             ],
             Self::Wink => vec![
-                AnimationFrame::new(AvatarAction::Stand1, AvatarEmotion::Default, WeaponMotion::Default, 600),
-                AnimationFrame::new(AvatarAction::Stand1, AvatarEmotion::Wink, WeaponMotion::Default, 400),
+                AnimationFrame::new(
+                    AvatarAction::Stand1,
+                    AvatarEmotion::Default,
+                    WeaponMotion::Default,
+                    600,
+                ),
+                AnimationFrame::new(
+                    AvatarAction::Stand1,
+                    AvatarEmotion::Wink,
+                    WeaponMotion::Default,
+                    400,
+                ),
             ],
             Self::Custom(frames) => frames.clone(),
         }

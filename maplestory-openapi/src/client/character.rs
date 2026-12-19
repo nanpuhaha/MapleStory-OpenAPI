@@ -7,6 +7,7 @@
 use crate::{
     client::MapleStoryClient,
     error::{MapleStoryError, Result},
+    models::batch::{BatchFailure, BatchResult},
     models::character::{
         CharacterAbility, CharacterAndroidEquipment, CharacterAppearance, CharacterBasic,
         CharacterBeautyEquipment, CharacterCashItemEquipment, CharacterCombatAnalytics,
@@ -17,7 +18,6 @@ use crate::{
         CharacterSymbolEquipment, CharacterVMatrix, DashboardOptions, DashboardSection,
         RingExchangeSkillEquipment, RingReserveSkillEquipment,
     },
-    models::batch::{BatchFailure, BatchResult},
     models::common::{DateParam, SkillGrade},
 };
 
@@ -191,7 +191,9 @@ impl MapleStoryClient {
         &self,
         character_name: &str,
     ) -> Result<CharacterCoordination> {
-        self.character().get_coordination_by_name(character_name).await
+        self.character()
+            .get_coordination_by_name(character_name)
+            .await
     }
 
     /// Retrieve complete visual look and coordination directly by character name.
@@ -613,7 +615,10 @@ impl MapleStoryClient {
     /// * `width` - optional width in pixels (e.g. `Some(96)`)
     /// * `height` - optional height in pixels (e.g. `Some(96)`)
     #[cfg(feature = "animation")]
-    #[deprecated(since = "0.1.0", note = "Please use client.avatar().render_gif(...) instead")]
+    #[deprecated(
+        since = "0.1.0",
+        note = "Please use client.avatar().render_gif(...) instead"
+    )]
     pub async fn render_avatar_gif(
         &self,
         avatar_code: &crate::avatar::AvatarCode,
@@ -621,7 +626,9 @@ impl MapleStoryClient {
         width: Option<u32>,
         height: Option<u32>,
     ) -> Result<Vec<u8>> {
-        self.avatar().render_gif(avatar_code, preset, width, height).await
+        self.avatar()
+            .render_gif(avatar_code, preset, width, height)
+            .await
     }
 
     /// Fetches the character's current look and renders an animated GIF directly by character name.
@@ -634,7 +641,10 @@ impl MapleStoryClient {
     /// * `width` - optional width in pixels (e.g. `Some(96)`)
     /// * `height` - optional height in pixels (e.g. `Some(96)`)
     #[cfg(feature = "animation")]
-    #[deprecated(since = "0.1.0", note = "Please use client.avatar().render_gif_by_name(...) instead")]
+    #[deprecated(
+        since = "0.1.0",
+        note = "Please use client.avatar().render_gif_by_name(...) instead"
+    )]
     pub async fn render_character_gif_by_name(
         &self,
         character_name: &str,
@@ -1402,7 +1412,10 @@ impl<'a> CharacterClient<'a> {
 
     /// Render character avatar GIF. Delegates to [`AvatarClient::render_gif`].
     #[cfg(feature = "animation")]
-    #[deprecated(since = "0.1.0", note = "Please use client.avatar().render_gif(...) instead")]
+    #[deprecated(
+        since = "0.1.0",
+        note = "Please use client.avatar().render_gif(...) instead"
+    )]
     pub async fn render_avatar_gif(
         &self,
         avatar_code: &crate::avatar::AvatarCode,
@@ -1410,12 +1423,18 @@ impl<'a> CharacterClient<'a> {
         width: Option<u32>,
         height: Option<u32>,
     ) -> Result<Vec<u8>> {
-        self.client.avatar().render_gif(avatar_code, preset, width, height).await
+        self.client
+            .avatar()
+            .render_gif(avatar_code, preset, width, height)
+            .await
     }
 
     /// Render character avatar GIF directly by name. Delegates to [`AvatarClient::render_gif_by_name`].
     #[cfg(feature = "animation")]
-    #[deprecated(since = "0.1.0", note = "Please use client.avatar().render_gif_by_name(...) instead")]
+    #[deprecated(
+        since = "0.1.0",
+        note = "Please use client.avatar().render_gif_by_name(...) instead"
+    )]
     pub async fn render_character_gif_by_name(
         &self,
         character_name: &str,
@@ -1516,7 +1535,10 @@ impl<'a> CharacterClient<'a> {
 
 impl MapleStoryClient {
     /// Concurrently fetch comprehensive character profiles for multiple character names.
-    #[deprecated(since = "0.1.0", note = "Please use client.character().fetch_batch(...) instead")]
+    #[deprecated(
+        since = "0.1.0",
+        note = "Please use client.character().fetch_batch(...) instead"
+    )]
     pub async fn fetch_character_batch<I, S>(&self, names: I) -> BatchResult<CharacterProfile>
     where
         I: IntoIterator<Item = S>,
@@ -1525,4 +1547,3 @@ impl MapleStoryClient {
         self.character().fetch_batch(names).await
     }
 }
-

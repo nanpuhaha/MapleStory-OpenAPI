@@ -17,8 +17,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/nanpuhaha/MapleStory-OpenAPI-Rust"
-Repository = "https://github.com/nanpuhaha/MapleStory-OpenAPI-Rust"
+Homepage = "https://github.com/nanpuhaha/MapleStory-OpenAPI"
+Repository = "https://github.com/nanpuhaha/MapleStory-OpenAPI"
 
 [tool.maturin]
 features = ["pyo3/extension-module"]

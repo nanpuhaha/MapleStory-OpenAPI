@@ -1,26 +1,31 @@
-const { existsSync, readFileSync } = require('fs')
-const { join } = require('path')
-
 const { platform, arch } = process
 
-let nativeBinding = null
+const candidates = [
+  './maplestory-api.node',
+  `./maplestory-api.${platform}-${arch}-msvc.node`,
+  `./maplestory-api.${platform}-${arch}-gnu.node`,
+  `./maplestory-api.${platform}-${arch}-musl.node`,
+  `./maplestory-api.${platform}-${arch}.node`,
+  `@maplestory-api/binding-${platform}-${arch}`,
+  './index.node',
+]
 
-try {
-  nativeBinding = require('./maplestory-api.node')
-} catch (e) {
+let nativeBinding = null
+let lastError = null
+
+for (const candidate of candidates) {
   try {
-    nativeBinding = require(`./maplestory-api.${platform}-${arch}-msvc.node`)
-  } catch (e2) {
-    try {
-      nativeBinding = require(`@maplestory-api/binding-${platform}-${arch}`)
-    } catch (e3) {
-      try {
-        nativeBinding = require('./index.node')
-      } catch (e4) {
-        throw new Error(`Failed to load native binding: ${e4}`)
-      }
-    }
+    nativeBinding = require(candidate)
+    break
+  } catch (err) {
+    lastError = err
   }
+}
+
+if (!nativeBinding) {
+  throw new Error(
+    `Failed to load native binding for ${platform}-${arch}: ${lastError}`
+  )
 }
 
 module.exports = nativeBinding

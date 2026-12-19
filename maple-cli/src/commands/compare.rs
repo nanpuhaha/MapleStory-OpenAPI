@@ -1,7 +1,5 @@
 use crate::cli::CompareArgs;
-use crate::ui::{
-    format_diff_colored, format_number, BOLD, BOLD_CYAN, BOLD_WHITE, DIM, RESET,
-};
+use crate::ui::{format_diff_colored, format_number, BOLD, BOLD_CYAN, BOLD_WHITE, DIM, RESET};
 use maplestory_openapi::client::MapleStoryClient;
 use serde::Serialize;
 use std::error::Error;
@@ -86,20 +84,15 @@ pub async fn run(
 
     println!("\n{BOLD_CYAN}=========================================================================={RESET}");
     println!(" {BOLD_WHITE}[Spec Comparison]{RESET} {BOLD}{name1}{RESET} vs {BOLD}{name2}{RESET}");
-    println!("{DIM}--------------------------------------------------------------------------{RESET}");
     println!(
-        " {:<20} | {:<22} | {:<22}",
-        "Attribute", name1, name2
+        "{DIM}--------------------------------------------------------------------------{RESET}"
     );
-    println!("{DIM}--------------------------------------------------------------------------{RESET}");
+    println!(" {:<20} | {:<22} | {:<22}", "Attribute", name1, name2);
     println!(
-        " {:<20} | {:<22} | {:<22}",
-        "Class", class1, class2
+        "{DIM}--------------------------------------------------------------------------{RESET}"
     );
-    println!(
-        " {:<20} | {:<22} | {:<22}",
-        "World", world1, world2
-    );
+    println!(" {:<20} | {:<22} | {:<22}", "Class", class1, class2);
+    println!(" {:<20} | {:<22} | {:<22}", "World", world1, world2);
     println!(
         " {:<20} | Lv.{:<19} | Lv.{:<19} ({})",
         "Level",
@@ -116,11 +109,17 @@ pub async fn run(
     );
     println!(
         " {:<20} | {:>21.2}% | {:>21.2}% ({:+.2}%)",
-        "Boss Damage", bd1, bd2, bd2 - bd1
+        "Boss Damage",
+        bd1,
+        bd2,
+        bd2 - bd1
     );
     println!(
         " {:<20} | {:>21.2}% | {:>21.2}% ({:+.2}%)",
-        "IED (방무)", ied1, ied2, ied2 - ied1
+        "IED (방무)",
+        ied1,
+        ied2,
+        ied2 - ied1
     );
     println!(
         " {:<20} | {:>16} stars | {:>16} stars ({})",
@@ -145,30 +144,35 @@ pub async fn run(
     );
 
     // Slot-by-slot equipment comparison
-    println!("{DIM}--------------------------------------------------------------------------{RESET}");
+    println!(
+        "{DIM}--------------------------------------------------------------------------{RESET}"
+    );
     println!(" {BOLD_WHITE}[Key Equipment Slots Comparison]{RESET}");
-    println!("{DIM}--------------------------------------------------------------------------{RESET}");
+    println!(
+        "{DIM}--------------------------------------------------------------------------{RESET}"
+    );
     let key_slots = ["무기", "모자", "상의", "하의", "장갑", "신발", "망토"];
     for &slot in &key_slots {
         let item1 = dash1.item_equipment.find_slot(slot);
         let item2 = dash2.item_equipment.find_slot(slot);
 
-        let desc1 = item1.map(|i| {
-            let n = i.item_name.as_deref().unwrap_or("Unknown");
-            let sf = i.starforce.as_deref().unwrap_or("0");
-            format!("{} ({}★)", n, sf)
-        }).unwrap_or_else(|| "-".to_string());
+        let desc1 = item1
+            .map(|i| {
+                let n = i.item_name.as_deref().unwrap_or("Unknown");
+                let sf = i.starforce.as_deref().unwrap_or("0");
+                format!("{} ({}★)", n, sf)
+            })
+            .unwrap_or_else(|| "-".to_string());
 
-        let desc2 = item2.map(|i| {
-            let n = i.item_name.as_deref().unwrap_or("Unknown");
-            let sf = i.starforce.as_deref().unwrap_or("0");
-            format!("{} ({}★)", n, sf)
-        }).unwrap_or_else(|| "-".to_string());
+        let desc2 = item2
+            .map(|i| {
+                let n = i.item_name.as_deref().unwrap_or("Unknown");
+                let sf = i.starforce.as_deref().unwrap_or("0");
+                format!("{} ({}★)", n, sf)
+            })
+            .unwrap_or_else(|| "-".to_string());
 
-        println!(
-            " {:<20} | {:<22} | {:<22}",
-            slot, desc1, desc2
-        );
+        println!(" {:<20} | {:<22} | {:<22}", slot, desc1, desc2);
     }
 
     println!("{BOLD_CYAN}=========================================================================={RESET}\n");

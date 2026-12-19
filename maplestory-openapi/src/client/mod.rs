@@ -2,10 +2,10 @@
 //! HTTP client implementation for MapleStory OpenAPI.
 
 pub mod cache;
-#[cfg(feature = "cache")]
-pub use cache::MokaIdentityCache;
 #[cfg(not(target_arch = "wasm32"))]
 pub use cache::DiskIdentityCache;
+#[cfg(feature = "cache")]
+pub use cache::MokaIdentityCache;
 pub use cache::{BoxFuture, IdentityCache, NoopIdentityCache};
 
 mod avatar;

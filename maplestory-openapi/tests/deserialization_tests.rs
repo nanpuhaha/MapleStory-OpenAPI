@@ -736,7 +736,10 @@ fn test_character_pet_equipment_2026_12_spec_fields() {
         .as_ref()
         .expect("missing world_share_pet_equipment_preset");
     assert_eq!(share_presets.len(), 2);
-    assert_eq!(share_presets[0].item_name.as_deref(), Some("자체 발광 포니"));
+    assert_eq!(
+        share_presets[0].item_name.as_deref(),
+        Some("자체 발광 포니")
+    );
     assert_eq!(
         pet_arr
             .world_link_pet_equipment_preset
@@ -880,10 +883,7 @@ fn test_battle_practice_2026_12_spec_fields() {
         Some("연무장 링크 펫3")
     );
     assert_eq!(
-        pet_obj
-            .world_link_petite_luna_pet_skill
-            .as_ref()
-            .unwrap()[0]
+        pet_obj.world_link_petite_luna_pet_skill.as_ref().unwrap()[0]
             .skill_name
             .as_deref(),
         Some("루나 쁘띠 스킬")

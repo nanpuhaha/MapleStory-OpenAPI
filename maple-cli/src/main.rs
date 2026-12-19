@@ -33,7 +33,11 @@ async fn async_main() -> ExitCode {
             }
         }
         Commands::Char(args) => {
-            let client = match create_client(cli.api_key.as_deref(), cli.cache_dir.as_deref(), cli.no_cache) {
+            let client = match create_client(
+                cli.api_key.as_deref(),
+                cli.cache_dir.as_deref(),
+                cli.no_cache,
+            ) {
                 Ok(c) => c,
                 Err(e) => {
                     eprintln!("Initialization Error: {}", e);
@@ -46,7 +50,11 @@ async fn async_main() -> ExitCode {
             }
         }
         Commands::Avatar(args) => {
-            let client = match create_client(cli.api_key.as_deref(), cli.cache_dir.as_deref(), cli.no_cache) {
+            let client = match create_client(
+                cli.api_key.as_deref(),
+                cli.cache_dir.as_deref(),
+                cli.no_cache,
+            ) {
                 Ok(c) => c,
                 Err(e) => {
                     eprintln!("Initialization Error: {}", e);
@@ -59,7 +67,11 @@ async fn async_main() -> ExitCode {
             }
         }
         Commands::Compare(args) => {
-            let client = match create_client(cli.api_key.as_deref(), cli.cache_dir.as_deref(), cli.no_cache) {
+            let client = match create_client(
+                cli.api_key.as_deref(),
+                cli.cache_dir.as_deref(),
+                cli.no_cache,
+            ) {
                 Ok(c) => c,
                 Err(e) => {
                     eprintln!("Initialization Error: {}", e);

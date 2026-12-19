@@ -5,7 +5,9 @@ use std::time::Duration;
 
 pub fn default_cache_dir() -> PathBuf {
     if let Ok(local_app_data) = std::env::var("LOCALAPPDATA") {
-        PathBuf::from(local_app_data).join("maple-cli").join("cache")
+        PathBuf::from(local_app_data)
+            .join("maple-cli")
+            .join("cache")
     } else if let Ok(home) = std::env::var("HOME") {
         PathBuf::from(home).join(".cache").join("maple-cli")
     } else {
@@ -33,7 +35,9 @@ pub fn create_client(
     let builder = MapleStoryClient::builder().api_key(key);
 
     let builder = if !no_cache {
-        let dir = cache_dir.map(PathBuf::from).unwrap_or_else(default_cache_dir);
+        let dir = cache_dir
+            .map(PathBuf::from)
+            .unwrap_or_else(default_cache_dir);
         let disk_cache = DiskIdentityCache::new(dir, Duration::from_secs(86400 * 7));
         builder.identity_cache(std::sync::Arc::new(disk_cache))
     } else {

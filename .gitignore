@@ -43,6 +43,8 @@ bin/
 **/bin/
 obj/
 **/obj/
+bindings/dotnet/runtimes/
+bindings/dotnet/artifacts/
 
 # Local scratch & media artifacts
 action_downloads/

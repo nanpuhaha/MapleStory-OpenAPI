@@ -755,27 +755,23 @@ fn test_equip_layer_resolver_direct_and_custom_rules() {
     use maplestory_openapi::models::character::CharacterCoordination;
     let cash_with_transparent = CharacterCashItemEquipment {
         preset_no: Some(1),
-        cash_item_equipment_preset_1: Some(vec![
-            CashItemEquipmentDetail {
-                cash_item_equipment_part: Some("눈장식".to_string()),
-                cash_item_equipment_slot: Some("눈장식".to_string()),
-                cash_item_name: Some("투명안경".to_string()),
-                ..Default::default()
-            },
-        ]),
+        cash_item_equipment_preset_1: Some(vec![CashItemEquipmentDetail {
+            cash_item_equipment_part: Some("눈장식".to_string()),
+            cash_item_equipment_slot: Some("눈장식".to_string()),
+            cash_item_name: Some("투명안경".to_string()),
+            ..Default::default()
+        }]),
         ..Default::default()
     };
     let normal_with_anvil = CharacterItemEquipment {
-        item_equipment: Some(vec![
-            ItemEquipmentDetail {
-                item_equipment_part: Some("모자".to_string()),
-                item_equipment_slot: Some("모자".to_string()),
-                item_name: Some("하이네스 던위치햇".to_string()),
-                item_shape_name: Some("빨간 산타모자".to_string()),
-                item_shape_icon: Some("https://example.com/santa.png".to_string()),
-                ..Default::default()
-            },
-        ]),
+        item_equipment: Some(vec![ItemEquipmentDetail {
+            item_equipment_part: Some("모자".to_string()),
+            item_equipment_slot: Some("모자".to_string()),
+            item_name: Some("하이네스 던위치햇".to_string()),
+            item_shape_name: Some("빨간 산타모자".to_string()),
+            item_shape_icon: Some("https://example.com/santa.png".to_string()),
+            ..Default::default()
+        }]),
         ..Default::default()
     };
 
@@ -785,14 +781,25 @@ fn test_equip_layer_resolver_direct_and_custom_rules() {
         &normal_with_anvil,
     );
 
-    let transparent_item = coord_alias.visible_items.iter().find(|i| i.slot == "눈장식").unwrap();
+    let transparent_item = coord_alias
+        .visible_items
+        .iter()
+        .find(|i| i.slot == "눈장식")
+        .unwrap();
     assert!(transparent_item.is_transparent);
     assert_eq!(transparent_item.name, "투명안경");
 
-    let anvil_item = coord_alias.visible_items.iter().find(|i| i.slot == "모자").unwrap();
+    let anvil_item = coord_alias
+        .visible_items
+        .iter()
+        .find(|i| i.slot == "모자")
+        .unwrap();
     assert!(anvil_item.is_anvil);
     assert_eq!(anvil_item.name, "빨간 산타모자");
-    assert_eq!(anvil_item.original_name.as_deref(), Some("하이네스 던위치햇"));
+    assert_eq!(
+        anvil_item.original_name.as_deref(),
+        Some("하이네스 던위치햇")
+    );
 }
 
 #[tokio::test]
@@ -1001,7 +1008,8 @@ fn test_dashboard_partial_failure_diagnostics() {
 #[test]
 fn test_pure_character_dashboard_assemble_and_partial_failures() {
     use maplestory_openapi::models::character::{
-        CharacterBasic, CharacterDashboard, DashboardOptions, DashboardSection, RawDashboardSections,
+        CharacterBasic, CharacterDashboard, DashboardOptions, DashboardSection,
+        RawDashboardSections,
     };
     use maplestory_openapi::MapleStoryError;
 
@@ -1053,7 +1061,9 @@ fn test_pure_character_dashboard_assemble_and_partial_failures() {
     assert!(dashboard.has_errors());
 
     // Verify HexaMatrix degradation error recorded
-    let hexa_err = dashboard.section_error(DashboardSection::HexaMatrix).unwrap();
+    let hexa_err = dashboard
+        .section_error(DashboardSection::HexaMatrix)
+        .unwrap();
     assert_eq!(hexa_err.api_code.as_deref(), Some("OPENAPI00003"));
     assert_eq!(hexa_err.status_code, Some(400));
     assert!(dashboard.hexa_matrix.is_none());
@@ -1408,8 +1418,8 @@ fn test_equipment_potential_parser_and_total_stat() {
 fn test_union_artifact_helpers() {
     use maplestory_openapi::models::character::StatType;
     use maplestory_openapi::models::union::{
-        UnionArtifactCrystal, UnionArtifactEffect, UnionArtifactPreset,
-        UnionArtifactPresetCrystal, UserUnionArtifact,
+        UnionArtifactCrystal, UnionArtifactEffect, UnionArtifactPreset, UnionArtifactPresetCrystal,
+        UserUnionArtifact,
     };
 
     let artifact = UserUnionArtifact {
@@ -1486,9 +1496,10 @@ fn test_union_artifact_helpers() {
         Some(4)
     );
     assert_eq!(
-        artifact
-            .active_preset(None)
-            .and_then(|p| p.total_artifact_stats_typed().get(&StatType::ItemDropRate).copied()),
+        artifact.active_preset(None).and_then(|p| p
+            .total_artifact_stats_typed()
+            .get(&StatType::ItemDropRate)
+            .copied()),
         Some(12.0)
     );
 
@@ -2280,9 +2291,18 @@ fn test_character_progression_domain_helpers() {
     };
     let partial_stat_prog = partial_stat.remaining_materials(20);
     assert_eq!(partial_stat_prog.stat_cores_remaining.len(), 1);
-    assert_eq!(partial_stat_prog.stat_cores_remaining[0].remaining_attempts, 10);
-    assert_eq!(partial_stat_prog.stat_cores_remaining[0].min_fragments_remaining, 200);
-    assert_eq!(partial_stat_prog.stat_cores_remaining[0].max_fragments_remaining, 400);
+    assert_eq!(
+        partial_stat_prog.stat_cores_remaining[0].remaining_attempts,
+        10
+    );
+    assert_eq!(
+        partial_stat_prog.stat_cores_remaining[0].min_fragments_remaining,
+        200
+    );
+    assert_eq!(
+        partial_stat_prog.stat_cores_remaining[0].max_fragments_remaining,
+        400
+    );
 
     // 3. V-Matrix
     let vmatrix = CharacterVMatrix {
@@ -2647,15 +2667,8 @@ fn test_combat_analytics_decoupled_and_job_specific_force_scaling() {
         character_level: Some(275),
         ..Default::default()
     };
-    let da_analytics = CharacterCombatAnalytics::from_stats(
-        &da_basic,
-        &stat,
-        Some(&equip),
-        None,
-        1320,
-        400,
-        None,
-    );
+    let da_analytics =
+        CharacterCombatAnalytics::from_stats(&da_basic, &stat, Some(&equip), None, 1320, 400, None);
     // Demon Avenger: 1320 / 10 = 132 * 2100 = 277,200 Max HP
     assert_eq!(da_analytics.arcane_force_stat_bonus(), 277_200);
     // Demon Avenger: 400 / 10 = 40 * 4200 = 168,000 Max HP
@@ -2711,8 +2724,10 @@ fn test_combat_analytics_decoupled_and_job_specific_force_scaling() {
 
 #[tokio::test]
 async fn test_avatar_client_pipeline_and_custom_frames() {
+    use maplestory_openapi::avatar::{
+        AvatarAction, AvatarCode, AvatarEmotion, FrameConfig, WeaponMotion,
+    };
     use maplestory_openapi::MapleStoryClient;
-    use maplestory_openapi::avatar::{AvatarAction, AvatarCode, AvatarEmotion, FrameConfig, WeaponMotion};
 
     let client = MapleStoryClient::builder().api_key("test").build().unwrap();
     let avatar = client.avatar();
@@ -2808,15 +2823,8 @@ fn test_gear_swap_simulation_weapon() {
         ..Default::default()
     };
 
-    let analytics = CharacterCombatAnalytics::from_stats(
-        &basic,
-        &stat,
-        Some(&equip),
-        None,
-        1320,
-        300,
-        None,
-    );
+    let analytics =
+        CharacterCombatAnalytics::from_stats(&basic, &stat, Some(&equip), None, 1320, 300, None);
 
     // Target upgrade weapon: 22-star Arcane Umbra two-handed sword
     let new_weapon = ItemEquipmentDetail {
@@ -2841,8 +2849,14 @@ fn test_gear_swap_simulation_weapon() {
 
     assert_eq!(diff.slot, "무기");
     assert!(diff.previous_item.is_some());
-    assert_eq!(diff.previous_item.as_ref().unwrap().item_name.as_deref(), Some("앱솔랩스 브로드소드"));
-    assert_eq!(diff.new_item.item_name.as_deref(), Some("아케인셰이드 투핸드소드"));
+    assert_eq!(
+        diff.previous_item.as_ref().unwrap().item_name.as_deref(),
+        Some("앱솔랩스 브로드소드")
+    );
+    assert_eq!(
+        diff.new_item.item_name.as_deref(),
+        Some("아케인셰이드 투핸드소드")
+    );
 
     // Starforce diff: 22 - 17 = 5
     assert_eq!(diff.starforce_diff, 5);
@@ -2977,15 +2991,8 @@ fn test_gear_swap_simulation_set_effect_recalculation() {
         ]),
     };
 
-    let analytics = CharacterCombatAnalytics::from_stats(
-        &basic,
-        &stat,
-        Some(&equip),
-        None,
-        1320,
-        300,
-        None,
-    );
+    let analytics =
+        CharacterCombatAnalytics::from_stats(&basic, &stat, Some(&equip), None, 1320, 300, None);
 
     // Swapping Root Abyss hat with Arcane Umbra hat
     let new_hat = ItemEquipmentDetail {
@@ -3001,21 +3008,33 @@ fn test_gear_swap_simulation_set_effect_recalculation() {
         ..Default::default()
     };
 
-    let diff: EquipmentDiff = analytics.simulate_equipment_swap(&equip, &new_hat, Some(&set_effects));
+    let diff: EquipmentDiff =
+        analytics.simulate_equipment_swap(&equip, &new_hat, Some(&set_effects));
 
     // Verify set count changes
     assert!(diff.set_effect_diff.is_some());
     let sed = diff.set_effect_diff.as_ref().unwrap();
-    let root_abyss_change = sed.set_count_changes.iter().find(|c| c.set_name.contains("루타비스")).unwrap();
+    let root_abyss_change = sed
+        .set_count_changes
+        .iter()
+        .find(|c| c.set_name.contains("루타비스"))
+        .unwrap();
     assert_eq!(root_abyss_change.previous_count, 4);
     assert_eq!(root_abyss_change.new_count, 3); // Dropped 4 -> 3
 
-    let arcane_change = sed.set_count_changes.iter().find(|c| c.set_name.contains("아케인")).unwrap();
+    let arcane_change = sed
+        .set_count_changes
+        .iter()
+        .find(|c| c.set_name.contains("아케인"))
+        .unwrap();
     assert_eq!(arcane_change.previous_count, 4);
     assert_eq!(arcane_change.new_count, 5); // Increased 4 -> 5
 
     // Lost 4-set Root Abyss option ("보스 몬스터 공격 시 데미지: +30%")
-    assert!(sed.lost_options.iter().any(|o| o.contains("보스 몬스터 공격 시 데미지")));
+    assert!(sed
+        .lost_options
+        .iter()
+        .any(|o| o.contains("보스 몬스터 공격 시 데미지")));
     // Gained 5-set Arcane Umbra option ("보스 몬스터 공격 시 데미지: +30%, 마력: +30")
     assert!(sed.gained_options.iter().any(|o| o.contains("5-set")));
 
@@ -3038,7 +3057,8 @@ fn test_gear_swap_simulation_empty_slot() {
     let basic = CharacterBasic::default();
     let stat = CharacterStat::default();
     let equip = CharacterItemEquipment::default(); // completely empty equipment
-    let analytics = CharacterCombatAnalytics::from_stats(&basic, &stat, Some(&equip), None, 0, 0, None);
+    let analytics =
+        CharacterCombatAnalytics::from_stats(&basic, &stat, Some(&equip), None, 0, 0, None);
 
     let ring = ItemEquipmentDetail {
         item_equipment_part: Some("반지".to_string()),
@@ -3092,7 +3112,8 @@ fn test_starforce_markov_chain_from_12_to_17() {
         .with_starcatch(true)
         .with_safeguard(true); // safeguard 15-16 stars
 
-    let estimate = StarforceCalculator::calculate(160, 12, 17, &opts).expect("calculate starforce 12 to 17");
+    let estimate =
+        StarforceCalculator::calculate(160, 12, 17, &opts).expect("calculate starforce 12 to 17");
 
     assert_eq!(estimate.item_level, 160);
     assert_eq!(estimate.start_star, 12);
@@ -3116,7 +3137,8 @@ fn test_starforce_markov_chain_from_17_to_22_high_risk() {
         .with_starcatch(true)
         .with_spare_cost(200_000_000); // 200M spare cost
 
-    let estimate = StarforceCalculator::calculate(200, 17, 22, &opts).expect("calculate starforce 17 to 22");
+    let estimate =
+        StarforceCalculator::calculate(200, 17, 22, &opts).expect("calculate starforce 17 to 22");
 
     assert_eq!(estimate.item_level, 200);
     assert_eq!(estimate.start_star, 17);
@@ -3135,7 +3157,9 @@ fn test_starforce_events_and_options() {
 
     // 1+1 event test under 12 stars
     let normal_opts = StarforceOptions::default().with_starcatch(false);
-    let event_opts = StarforceOptions::default().with_starcatch(false).with_1_plus_1(true);
+    let event_opts = StarforceOptions::default()
+        .with_starcatch(false)
+        .with_1_plus_1(true);
 
     let norm_est = StarforceCalculator::calculate(150, 0, 12, &normal_opts).unwrap();
     let event_est = StarforceCalculator::calculate(150, 0, 12, &event_opts).unwrap();
@@ -3162,20 +3186,38 @@ fn test_cube_grade_up_nexon_official_probabilities_and_ceiling() {
     use maplestory_openapi::models::calculator::{CubeCalculator, CubeType, PotentialGrade};
 
     // Red Cube: Rare -> Epic (6.0%, ceiling 25)
-    let red_rare_to_epic = CubeCalculator::calculate(CubeType::Red, PotentialGrade::Rare, PotentialGrade::Epic, None).unwrap();
+    let red_rare_to_epic = CubeCalculator::calculate(
+        CubeType::Red,
+        PotentialGrade::Rare,
+        PotentialGrade::Epic,
+        None,
+    )
+    .unwrap();
     assert_eq!(red_rare_to_epic.ceiling_cubes, Some(25));
     assert!(red_rare_to_epic.is_cash);
     assert_eq!(red_rare_to_epic.ceiling_cost, Some(25 * 1200));
     assert!(red_rare_to_epic.expected_cubes > 10.0 && red_rare_to_epic.expected_cubes <= 25.0);
 
     // Black Cube: Unique -> Legendary (1.4%, ceiling 107)
-    let black_unique_to_legendary = CubeCalculator::calculate(CubeType::Black, PotentialGrade::Unique, PotentialGrade::Legendary, None).unwrap();
+    let black_unique_to_legendary = CubeCalculator::calculate(
+        CubeType::Black,
+        PotentialGrade::Unique,
+        PotentialGrade::Legendary,
+        None,
+    )
+    .unwrap();
     assert_eq!(black_unique_to_legendary.ceiling_cubes, Some(107));
     assert!(black_unique_to_legendary.expected_cubes < 107.0);
     assert_eq!(black_unique_to_legendary.ceiling_cost, Some(107 * 2200));
 
     // Multi-tier grade up: Rare -> Legendary via Black Cube
-    let black_rare_to_leg = CubeCalculator::calculate(CubeType::Black, PotentialGrade::Rare, PotentialGrade::Legendary, None).unwrap();
+    let black_rare_to_leg = CubeCalculator::calculate(
+        CubeType::Black,
+        PotentialGrade::Rare,
+        PotentialGrade::Legendary,
+        None,
+    )
+    .unwrap();
     assert_eq!(black_rare_to_leg.step_details.len(), 3); // Rare->Epic, Epic->Unique, Unique->Legendary
     assert_eq!(black_rare_to_leg.ceiling_cubes, Some(10 + 42 + 107)); // sum of ceilings
     assert!(black_rare_to_leg.expected_cubes < (10 + 42 + 107) as f64);
@@ -3184,7 +3226,13 @@ fn test_cube_grade_up_nexon_official_probabilities_and_ceiling() {
     assert!(black_rare_to_leg.percentile_10_cubes > 0);
 
     // Additional Cube: Unique -> Legendary (0.7%, ceiling 214)
-    let add_unique_to_leg = CubeCalculator::calculate(CubeType::Additional, PotentialGrade::Unique, PotentialGrade::Legendary, None).unwrap();
+    let add_unique_to_leg = CubeCalculator::calculate(
+        CubeType::Additional,
+        PotentialGrade::Unique,
+        PotentialGrade::Legendary,
+        None,
+    )
+    .unwrap();
     assert_eq!(add_unique_to_leg.ceiling_cubes, Some(214));
     assert_eq!(add_unique_to_leg.ceiling_cost, Some(214 * 2400));
 }
@@ -3212,8 +3260,12 @@ async fn test_disk_identity_cache_basic_operations() {
     use maplestory_openapi::client::{DiskIdentityCache, IdentityCache};
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-    let temp_dir = std::env::temp_dir().join(format!("maple_cache_test_{}_{}", std::process::id(), nanos));
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let temp_dir =
+        std::env::temp_dir().join(format!("maple_cache_test_{}_{}", std::process::id(), nanos));
 
     let cache = DiskIdentityCache::new(&temp_dir, Duration::from_secs(3600));
 
@@ -3223,10 +3275,15 @@ async fn test_disk_identity_cache_basic_operations() {
 
     // Set OCID
     cache.set_ocid("아델", "ocid-adel-1234").await;
-    assert_eq!(cache.get_ocid("아델").await, Some("ocid-adel-1234".to_string()));
+    assert_eq!(
+        cache.get_ocid("아델").await,
+        Some("ocid-adel-1234".to_string())
+    );
 
     // Set OGuildID
-    cache.set_oguild_id("테스트길드", "스카니아", "oguild-guild-5678").await;
+    cache
+        .set_oguild_id("테스트길드", "스카니아", "oguild-guild-5678")
+        .await;
     assert_eq!(
         cache.get_oguild_id("테스트길드", "스카니아").await,
         Some("oguild-guild-5678".to_string())
@@ -3234,7 +3291,10 @@ async fn test_disk_identity_cache_basic_operations() {
 
     // Overwrite OCID
     cache.set_ocid("아델", "ocid-adel-updated").await;
-    assert_eq!(cache.get_ocid("아델").await, Some("ocid-adel-updated".to_string()));
+    assert_eq!(
+        cache.get_ocid("아델").await,
+        Some("ocid-adel-updated".to_string())
+    );
 
     let _ = std::fs::remove_dir_all(&temp_dir);
 }
@@ -3244,14 +3304,23 @@ async fn test_disk_identity_cache_persistence_across_instances() {
     use maplestory_openapi::client::{DiskIdentityCache, IdentityCache};
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-    let temp_dir = std::env::temp_dir().join(format!("maple_cache_persist_{}_{}", std::process::id(), nanos));
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let temp_dir = std::env::temp_dir().join(format!(
+        "maple_cache_persist_{}_{}",
+        std::process::id(),
+        nanos
+    ));
 
     // Instance 1 writes
     {
         let cache1 = DiskIdentityCache::new(&temp_dir, Duration::from_secs(3600));
         cache1.set_ocid("온앤온", "ocid-onandon-9999").await;
-        cache1.set_oguild_id("스타", "루나", "oguild-star-1111").await;
+        cache1
+            .set_oguild_id("스타", "루나", "oguild-star-1111")
+            .await;
     }
 
     // Instance 2 (simulating process restart) reads from same directory
@@ -3277,13 +3346,22 @@ async fn test_disk_identity_cache_expiration_past_ttl() {
     use maplestory_openapi::client::{DiskIdentityCache, IdentityCache};
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-    let temp_dir = std::env::temp_dir().join(format!("maple_cache_expire_{}_{}", std::process::id(), nanos));
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let temp_dir = std::env::temp_dir().join(format!(
+        "maple_cache_expire_{}_{}",
+        std::process::id(),
+        nanos
+    ));
 
     let cache = DiskIdentityCache::new(&temp_dir, Duration::from_millis(300));
 
     cache.set_ocid("단명캐릭터", "ocid-short-lived").await;
-    cache.set_oguild_id("단명길드", "크로아", "oguild-short-lived").await;
+    cache
+        .set_oguild_id("단명길드", "크로아", "oguild-short-lived")
+        .await;
 
     // Immediately available
     assert_eq!(
@@ -3313,8 +3391,15 @@ async fn test_disk_identity_cache_with_maplestory_client_persistence() {
     use std::sync::Arc;
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-    let temp_dir = std::env::temp_dir().join(format!("maple_cache_client_{}_{}", std::process::id(), nanos));
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let temp_dir = std::env::temp_dir().join(format!(
+        "maple_cache_client_{}_{}",
+        std::process::id(),
+        nanos
+    ));
 
     let req_counter = Arc::new(AtomicUsize::new(0));
     let req_counter_clone = req_counter.clone();
@@ -3476,10 +3561,7 @@ async fn test_character_fetch_batch_and_partial_failures() {
         .unwrap();
 
     // 1. Fetch batch with 2 characters (1 success, 1 failure)
-    let batch_res = client
-        .character()
-        .fetch_batch(["hero", "ghost"])
-        .await;
+    let batch_res = client.character().fetch_batch(["hero", "ghost"]).await;
 
     assert_eq!(batch_res.total_count(), 2);
     assert_eq!(batch_res.successful.len(), 1);
@@ -3504,7 +3586,10 @@ async fn test_character_fetch_batch_and_partial_failures() {
     assert_eq!(roster_res.total_count(), 2);
     assert_eq!(roster_res.successful.len(), 1);
     assert_eq!(roster_res.failed.len(), 1);
-    assert_eq!(roster_res.successful[0].basic.character_name.as_deref(), Some("hero"));
+    assert_eq!(
+        roster_res.successful[0].basic.character_name.as_deref(),
+        Some("hero")
+    );
 
     server_task.abort();
 }
@@ -3516,7 +3601,15 @@ fn test_avatar_spritesheet_packer() {
         encode_spritesheet, AnimationFrame, AvatarAction, AvatarEmotion, WeaponMotion,
     };
 
-    fn create_frame(r: u8, g: u8, b: u8, a: u8, width: u32, height: u32, delay_ms: u32) -> AnimationFrame {
+    fn create_frame(
+        r: u8,
+        g: u8,
+        b: u8,
+        a: u8,
+        width: u32,
+        height: u32,
+        delay_ms: u32,
+    ) -> AnimationFrame {
         let mut img = image::RgbaImage::new(width, height);
         for pixel in img.pixels_mut() {
             *pixel = image::Rgba([r, g, b, a]);
@@ -3573,7 +3666,8 @@ fn test_avatar_spritesheet_packer() {
 
     // PNG image validation
     assert!(output.image_bytes.starts_with(b"\x89PNG\r\n\x1a\n"));
-    let decoded = image::load_from_memory(&output.image_bytes).expect("packed PNG must be decodable");
+    let decoded =
+        image::load_from_memory(&output.image_bytes).expect("packed PNG must be decodable");
     assert_eq!(decoded.width(), 64);
     assert_eq!(decoded.height(), 64);
 
@@ -3598,7 +3692,15 @@ fn test_avatar_animated_webp_encoder() {
         encode_animated_webp, AnimationFrame, AvatarAction, AvatarEmotion, WeaponMotion,
     };
 
-    fn create_frame(r: u8, g: u8, b: u8, a: u8, width: u32, height: u32, delay_ms: u32) -> AnimationFrame {
+    fn create_frame(
+        r: u8,
+        g: u8,
+        b: u8,
+        a: u8,
+        width: u32,
+        height: u32,
+        delay_ms: u32,
+    ) -> AnimationFrame {
         let mut img = image::RgbaImage::new(width, height);
         for pixel in img.pixels_mut() {
             *pixel = image::Rgba([r, g, b, a]);
@@ -3755,13 +3857,25 @@ fn test_hexa_matrix_progression_calculator_all_core_types() {
 
     let summary_one = matrix_all_one.remaining_materials_to_max();
     assert_eq!(summary_one.cost_by_type("스킬 코어").sol_erda, 145);
-    assert_eq!(summary_one.cost_by_type("스킬 코어").sol_erda_fragments, 4400);
+    assert_eq!(
+        summary_one.cost_by_type("스킬 코어").sol_erda_fragments,
+        4400
+    );
     assert_eq!(summary_one.cost_by_type("마스터리 코어").sol_erda, 80);
-    assert_eq!(summary_one.cost_by_type("마스터리 코어").sol_erda_fragments, 2202);
+    assert_eq!(
+        summary_one.cost_by_type("마스터리 코어").sol_erda_fragments,
+        2202
+    );
     assert_eq!(summary_one.cost_by_type("강화 코어").sol_erda, 119);
-    assert_eq!(summary_one.cost_by_type("강화 코어").sol_erda_fragments, 3308);
+    assert_eq!(
+        summary_one.cost_by_type("강화 코어").sol_erda_fragments,
+        3308
+    );
     assert_eq!(summary_one.cost_by_type("공용 코어").sol_erda, 201);
-    assert_eq!(summary_one.cost_by_type("공용 코어").sol_erda_fragments, 6143);
+    assert_eq!(
+        summary_one.cost_by_type("공용 코어").sol_erda_fragments,
+        6143
+    );
     assert_eq!(summary_one.total_sol_erda(), 545);
     assert_eq!(summary_one.total_sol_erda_fragments(), 16053);
 
@@ -3801,26 +3915,47 @@ fn test_hexa_matrix_progression_calculator_all_core_types() {
     };
     let summary_nine_to_ten = matrix_nine.remaining_materials(10);
     assert_eq!(summary_nine_to_ten.cost_by_type("스킬 코어").sol_erda, 10);
-    assert_eq!(summary_nine_to_ten.cost_by_type("스킬 코어").sol_erda_fragments, 200);
-    assert_eq!(summary_nine_to_ten.cost_by_type("마스터리 코어").sol_erda, 5);
-    assert_eq!(summary_nine_to_ten.cost_by_type("마스터리 코어").sol_erda_fragments, 100);
+    assert_eq!(
+        summary_nine_to_ten
+            .cost_by_type("스킬 코어")
+            .sol_erda_fragments,
+        200
+    );
+    assert_eq!(
+        summary_nine_to_ten.cost_by_type("마스터리 코어").sol_erda,
+        5
+    );
+    assert_eq!(
+        summary_nine_to_ten
+            .cost_by_type("마스터리 코어")
+            .sol_erda_fragments,
+        100
+    );
     assert_eq!(summary_nine_to_ten.cost_by_type("강화 코어").sol_erda, 8);
-    assert_eq!(summary_nine_to_ten.cost_by_type("강화 코어").sol_erda_fragments, 150);
+    assert_eq!(
+        summary_nine_to_ten
+            .cost_by_type("강화 코어")
+            .sol_erda_fragments,
+        150
+    );
     assert_eq!(summary_nine_to_ten.cost_by_type("공용 코어").sol_erda, 14);
-    assert_eq!(summary_nine_to_ten.cost_by_type("공용 코어").sol_erda_fragments, 300);
+    assert_eq!(
+        summary_nine_to_ten
+            .cost_by_type("공용 코어")
+            .sol_erda_fragments,
+        300
+    );
 
     // 4. Fully maxed cores
     let matrix_maxed = CharacterHexaMatrix {
         date: None,
-        character_hexa_core_equipment: Some(vec![
-            HexaCoreEquipment {
-                hexa_core_name: Some("오리진".to_string()),
-                hexa_core_level: Some(30),
-                hexa_core_event_level: None,
-                hexa_core_type: Some("스킬 코어".to_string()),
-                linked_skill: None,
-            },
-        ]),
+        character_hexa_core_equipment: Some(vec![HexaCoreEquipment {
+            hexa_core_name: Some("오리진".to_string()),
+            hexa_core_level: Some(30),
+            hexa_core_event_level: None,
+            hexa_core_type: Some("스킬 코어".to_string()),
+            linked_skill: None,
+        }]),
     };
     let summary_maxed = matrix_maxed.remaining_materials(30);
     assert_eq!(summary_maxed.total_sol_erda(), 0);
@@ -3865,7 +4000,10 @@ fn test_hexa_matrix_progression_calculator_all_core_types() {
     assert_eq!(stat_summary.total_remaining_attempts, 20);
     assert_eq!(stat_summary.min_fragments_remaining, 200);
     assert_eq!(stat_summary.max_fragments_remaining, 720);
-    assert!(stat_summary.expected_fragments_remaining >= 320.0 && stat_summary.expected_fragments_remaining <= 330.0);
+    assert!(
+        stat_summary.expected_fragments_remaining >= 320.0
+            && stat_summary.expected_fragments_remaining <= 330.0
+    );
     assert_eq!(stat_summary.stat_cores_remaining.len(), 1);
     let core0 = &stat_summary.stat_cores_remaining[0];
     assert_eq!(core0.remaining_attempts, 20);
@@ -3937,10 +4075,22 @@ fn test_animation_preset_from_str_and_parsing() {
     use maplestory_openapi::avatar::AnimationPreset;
     use std::str::FromStr;
 
-    assert_eq!(AnimationPreset::from_str("walk").unwrap(), AnimationPreset::Walk);
-    assert_eq!(AnimationPreset::from_str("STAND").unwrap(), AnimationPreset::Stand);
-    assert_eq!(AnimationPreset::from_str("jump").unwrap(), AnimationPreset::Jump);
-    assert_eq!(AnimationPreset::from_str("Blink").unwrap(), AnimationPreset::Blink);
+    assert_eq!(
+        AnimationPreset::from_str("walk").unwrap(),
+        AnimationPreset::Walk
+    );
+    assert_eq!(
+        AnimationPreset::from_str("STAND").unwrap(),
+        AnimationPreset::Stand
+    );
+    assert_eq!(
+        AnimationPreset::from_str("jump").unwrap(),
+        AnimationPreset::Jump
+    );
+    assert_eq!(
+        AnimationPreset::from_str("Blink").unwrap(),
+        AnimationPreset::Blink
+    );
     assert_eq!(
         AnimationPreset::parse_or_default("invalid", AnimationPreset::Stand),
         AnimationPreset::Stand
@@ -3955,7 +4105,8 @@ fn test_starforce_analytical_percentile_model() {
         .with_starcatch(true)
         .with_simulation_samples(0); // analytical model
 
-    let estimate = StarforceCalculator::calculate(160, 12, 17, &opts).expect("analytical starforce");
+    let estimate =
+        StarforceCalculator::calculate(160, 12, 17, &opts).expect("analytical starforce");
     assert!(estimate.percentile_10_cost > 0);
     assert!(estimate.percentile_10_cost <= estimate.percentile_50_cost);
     assert!(estimate.percentile_50_cost <= estimate.percentile_90_cost);
@@ -3981,12 +4132,8 @@ fn test_equip_layer_resolver_with_symbol_equipment() {
         ..Default::default()
     };
 
-    let resolved = EquipLayerResolver::resolve(
-        &beauty,
-        &cash_equip,
-        &normal_equip,
-        Some(&symbol_equip),
-    );
+    let resolved =
+        EquipLayerResolver::resolve(&beauty, &cash_equip, &normal_equip, Some(&symbol_equip));
     assert!(resolved.symbol_equipment.is_some());
     let syms = resolved.symbol_equipment.unwrap();
     assert_eq!(syms.symbol.as_ref().unwrap().len(), 1);
@@ -4001,17 +4148,28 @@ fn test_avatar_enums_from_str_and_parse_or_default() {
     use maplestory_openapi::avatar::{AvatarAction, AvatarEmotion, WeaponMotion};
     use std::str::FromStr;
 
-    assert_eq!(AvatarAction::from_str("walk1").unwrap(), AvatarAction::Walk1);
+    assert_eq!(
+        AvatarAction::from_str("walk1").unwrap(),
+        AvatarAction::Walk1
+    );
     assert_eq!(AvatarAction::from_str("jump").unwrap(), AvatarAction::Jump);
     assert_eq!(
         AvatarAction::parse_or_default("invalid_action", AvatarAction::Stand1),
         AvatarAction::Custom("invalid_action".to_string())
     );
 
-    assert_eq!(AvatarEmotion::from_str("smile").unwrap(), AvatarEmotion::Smile);
-    assert_eq!(AvatarEmotion::from_str("wink").unwrap(), AvatarEmotion::Wink);
+    assert_eq!(
+        AvatarEmotion::from_str("smile").unwrap(),
+        AvatarEmotion::Smile
+    );
+    assert_eq!(
+        AvatarEmotion::from_str("wink").unwrap(),
+        AvatarEmotion::Wink
+    );
 
-    assert_eq!(WeaponMotion::from_str("twohand").unwrap(), WeaponMotion::TwoHand);
+    assert_eq!(
+        WeaponMotion::from_str("twohand").unwrap(),
+        WeaponMotion::TwoHand
+    );
     assert_eq!(WeaponMotion::from_str("gun").unwrap(), WeaponMotion::Gun);
 }
-

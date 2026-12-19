@@ -9,16 +9,32 @@
     <AssemblyName>MapleStory.OpenAPI</AssemblyName>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
-    <PackageId>MapleStory.OpenAPI</PackageId>
+    <PackageId>MapleStory.OpenAPI.Rust</PackageId>
     <Version>0.2.0</Version>
-    <Authors>Senior Engineer</Authors>
+    <Authors>nanpuhaha</Authors>
     <Description>High-performance .NET bindings for NEXON MapleStory OpenAPI, powered by Rust</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/nanpuhaha/MapleStory-OpenAPI</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/nanpuhaha/MapleStory-OpenAPI</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>maplestory;nexon;openapi;rust;ffi</PackageTags>
   </PropertyGroup>
 
-  <!-- Copy native Rust DLL to output directory on Windows -->
-  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <None Include="..\..\target\release\maplestory_openapi_c.dll" Link="maplestory_openapi_c.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  <ItemGroup>
+    <Compile Remove="Program.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="runtimes\win-x64\native\maplestory_openapi_c.dll" Condition="Exists('runtimes\win-x64\native\maplestory_openapi_c.dll')" Pack="true" PackagePath="runtimes\win-x64\native\" />
+    <None Include="runtimes\linux-x64\native\libmaplestory_openapi_c.so" Condition="Exists('runtimes\linux-x64\native\libmaplestory_openapi_c.so')" Pack="true" PackagePath="runtimes\linux-x64\native\" />
+    <None Include="runtimes\osx-arm64\native\libmaplestory_openapi_c.dylib" Condition="Exists('runtimes\osx-arm64\native\libmaplestory_openapi_c.dylib')" Pack="true" PackagePath="runtimes\osx-arm64\native\" />
+  </ItemGroup>
+
+  <!-- Copy local release DLL on Windows during local development -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows')) and Exists('..\..\target\release\maplestory_openapi_c.dll')">
+    <None Include="..\..\target\release\maplestory_openapi_c.dll" Link="maplestory_openapi_c.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" Pack="false" />
   </ItemGroup>
 
 </Project>

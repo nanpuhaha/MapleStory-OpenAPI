@@ -1960,7 +1960,8 @@ impl CharacterCoordination {
         normal_equip: &CharacterItemEquipment,
         symbol_equip: Option<&CharacterSymbolEquipment>,
     ) -> Self {
-        let mut coord = Self::from_parts_with_symbols(beauty, cash_equip, normal_equip, symbol_equip);
+        let mut coord =
+            Self::from_parts_with_symbols(beauty, cash_equip, normal_equip, symbol_equip);
         coord.character_name = basic.character_name.clone();
         coord.world_name = basic.world_name.clone();
         coord.character_class = basic.character_class.clone();
@@ -2258,7 +2259,8 @@ pub struct RawDashboardSections {
     pub basic: Result<CharacterBasic, crate::error::MapleStoryError>,
     pub stat: Option<Result<CharacterStat, crate::error::MapleStoryError>>,
     pub item_equipment: Option<Result<CharacterItemEquipment, crate::error::MapleStoryError>>,
-    pub cash_item_equipment: Option<Result<CharacterCashItemEquipment, crate::error::MapleStoryError>>,
+    pub cash_item_equipment:
+        Option<Result<CharacterCashItemEquipment, crate::error::MapleStoryError>>,
     pub beauty_equipment: Option<Result<CharacterBeautyEquipment, crate::error::MapleStoryError>>,
     pub symbols: Option<Result<CharacterSymbolEquipment, crate::error::MapleStoryError>>,
     pub ability: Option<Result<CharacterAbility, crate::error::MapleStoryError>>,
@@ -2274,7 +2276,8 @@ pub struct RawDashboardSections {
     pub popularity: Option<Result<CharacterPopularity, crate::error::MapleStoryError>>,
     pub dojang: Option<Result<CharacterDojang, crate::error::MapleStoryError>>,
     pub union: Option<Result<crate::models::union::UserUnion, crate::error::MapleStoryError>>,
-    pub union_artifact: Option<Result<crate::models::union::UserUnionArtifact, crate::error::MapleStoryError>>,
+    pub union_artifact:
+        Option<Result<crate::models::union::UserUnionArtifact, crate::error::MapleStoryError>>,
     pub guild: Option<Result<crate::models::guild::GuildBasic, crate::error::MapleStoryError>>,
 }
 
@@ -2701,9 +2704,7 @@ impl CharacterCombatAnalytics {
         }
 
         let starforce_stat_breakdown = item_equipment.map(|eq| eq.starforce_stat_breakdown());
-        let total_starforce = item_equipment
-            .map(|eq| eq.total_starforce())
-            .unwrap_or(0);
+        let total_starforce = item_equipment.map(|eq| eq.total_starforce()).unwrap_or(0);
 
         Self {
             character_name: basic.character_name.clone().unwrap_or_default(),
@@ -2773,7 +2774,8 @@ impl CharacterCombatAnalytics {
     /// - Xenon: +48 per 10 AF (STR/DEX/LUK)
     /// - Standard classes: +100 main stat per 10 AF
     pub fn arcane_force_stat_bonus(&self) -> i64 {
-        Self::force_stat_multiplier(self.character_class.as_deref(), false) * (self.arcane_force / 10)
+        Self::force_stat_multiplier(self.character_class.as_deref(), false)
+            * (self.arcane_force / 10)
     }
 
     /// Additional main stat bonus contributed by Authentic Force.
@@ -2782,7 +2784,8 @@ impl CharacterCombatAnalytics {
     /// - Xenon: +48 per 10 AutF
     /// - Standard classes: +200 main stat per 10 AutF
     pub fn authentic_force_stat_bonus(&self) -> i64 {
-        Self::force_stat_multiplier(self.character_class.as_deref(), true) * (self.authentic_force / 10)
+        Self::force_stat_multiplier(self.character_class.as_deref(), true)
+            * (self.authentic_force / 10)
     }
 
     /// Estimated main stat gain from Starforce enhancements.
@@ -2849,14 +2852,18 @@ impl CharacterCombatAnalytics {
             .unwrap_or("")
             .to_string();
 
-        let previous_item = current_equipment.active_items().iter().find(|item| {
-            if !slot_name.is_empty() {
-                item.item_equipment_slot.as_deref() == Some(&slot_name)
-                    || item.item_equipment_part.as_deref() == Some(&slot_name)
-            } else {
-                false
-            }
-        }).cloned();
+        let previous_item = current_equipment
+            .active_items()
+            .iter()
+            .find(|item| {
+                if !slot_name.is_empty() {
+                    item.item_equipment_slot.as_deref() == Some(&slot_name)
+                        || item.item_equipment_part.as_deref() == Some(&slot_name)
+                } else {
+                    false
+                }
+            })
+            .cloned();
 
         let mut prev_bag = ItemStatBag::default();
         if let Some(ref prev) = previous_item {
@@ -2875,12 +2882,15 @@ impl CharacterCombatAnalytics {
 
             if let Some(list) = &effects.set_effect {
                 for s in list {
-                    let prev_matched = previous_item.as_ref().is_some_and(|it| item_matches_set(it, s));
+                    let prev_matched = previous_item
+                        .as_ref()
+                        .is_some_and(|it| item_matches_set(it, s));
                     let new_matched = item_matches_set(new_item, s);
 
                     if prev_matched != new_matched {
                         let old_count = s.total_set_count.unwrap_or(0);
-                        let delta = if new_matched { 1 } else { 0 } - if prev_matched { 1 } else { 0 };
+                        let delta =
+                            if new_matched { 1 } else { 0 } - if prev_matched { 1 } else { 0 };
                         let new_count = (old_count + delta).max(0);
 
                         set_count_changes.push(SetCountChange {
@@ -2891,7 +2901,11 @@ impl CharacterCombatAnalytics {
 
                         // Check tier options
                         let empty_vec = Vec::new();
-                        let all_tiers = s.set_option_full.as_ref().or(s.set_effect_info.as_ref()).unwrap_or(&empty_vec);
+                        let all_tiers = s
+                            .set_option_full
+                            .as_ref()
+                            .or(s.set_effect_info.as_ref())
+                            .unwrap_or(&empty_vec);
                         for tier in all_tiers {
                             let req = tier.set_count.unwrap_or(0);
                             if let Some(opt_str) = &tier.set_option {
@@ -2924,15 +2938,20 @@ impl CharacterCombatAnalytics {
         let luk_diff = (new_bag.luk - prev_bag.luk) + set_bag.luk;
         let max_hp_diff = (new_bag.max_hp - prev_bag.max_hp) + set_bag.max_hp;
         let max_mp_diff = (new_bag.max_mp - prev_bag.max_mp) + set_bag.max_mp;
-        let attack_power_diff = (new_bag.attack_power - prev_bag.attack_power) + set_bag.attack_power;
+        let attack_power_diff =
+            (new_bag.attack_power - prev_bag.attack_power) + set_bag.attack_power;
         let magic_power_diff = (new_bag.magic_power - prev_bag.magic_power) + set_bag.magic_power;
         let armor_diff = (new_bag.armor - prev_bag.armor) + set_bag.armor;
         let boss_damage_diff = (new_bag.boss_damage - prev_bag.boss_damage) + set_bag.boss_damage;
-        let ignore_monster_armor_diff = (new_bag.ignore_monster_armor - prev_bag.ignore_monster_armor) + set_bag.ignore_monster_armor;
+        let ignore_monster_armor_diff = (new_bag.ignore_monster_armor
+            - prev_bag.ignore_monster_armor)
+            + set_bag.ignore_monster_armor;
         let damage_diff = (new_bag.damage - prev_bag.damage) + set_bag.damage;
         let all_stat_diff = (new_bag.all_stat - prev_bag.all_stat) + set_bag.all_stat;
-        let critical_rate_diff = (new_bag.critical_rate - prev_bag.critical_rate) + set_bag.critical_rate;
-        let critical_damage_diff = (new_bag.critical_damage - prev_bag.critical_damage) + set_bag.critical_damage;
+        let critical_rate_diff =
+            (new_bag.critical_rate - prev_bag.critical_rate) + set_bag.critical_rate;
+        let critical_damage_diff =
+            (new_bag.critical_damage - prev_bag.critical_damage) + set_bag.critical_damage;
         let starforce_diff = new_bag.starforce - prev_bag.starforce;
 
         let mut stat_diff = StatDiff {
@@ -2960,37 +2979,71 @@ impl CharacterCombatAnalytics {
         let cp = self.combat_power;
         if cp > 0 {
             let current_dmg_factor = (1.0 + (self.damage + self.boss_damage) / 100.0).max(0.01);
-            let new_dmg_factor = (1.0 + (self.damage + self.boss_damage + boss_damage_diff + damage_diff) / 100.0).max(0.01);
+            let new_dmg_factor = (1.0
+                + (self.damage + self.boss_damage + boss_damage_diff + damage_diff) / 100.0)
+                .max(0.01);
             let dmg_ratio = new_dmg_factor / current_dmg_factor;
 
             let current_crit_factor = (1.35 + self.critical_damage / 100.0).max(0.01);
-            let new_crit_factor = (1.35 + (self.critical_damage + critical_damage_diff) / 100.0).max(0.01);
+            let new_crit_factor =
+                (1.35 + (self.critical_damage + critical_damage_diff) / 100.0).max(0.01);
             let crit_ratio = new_crit_factor / current_crit_factor;
 
             let current_ied = (self.ignore_monster_armor / 100.0).clamp(0.0, 0.999);
-            let new_ied = ((self.ignore_monster_armor + ignore_monster_armor_diff) / 100.0).clamp(0.0, 0.999);
+            let new_ied =
+                ((self.ignore_monster_armor + ignore_monster_armor_diff) / 100.0).clamp(0.0, 0.999);
             let current_ied_factor = 1.0 - 0.5 * (1.0 - current_ied);
             let new_ied_factor = 1.0 - 0.5 * (1.0 - new_ied);
             let ied_ratio = new_ied_factor / current_ied_factor;
 
             let is_magic = self.character_class.as_deref().is_some_and(|job| {
-                job.contains("마법사") || job.contains("메이지") || job.contains("비숍") || job.contains("플레임위자드") || job.contains("에반") || job.contains("배틀메이지") || job.contains("루미너스") || job.contains("일리움") || job.contains("라라") || job.contains("키네시스")
+                job.contains("마법사")
+                    || job.contains("메이지")
+                    || job.contains("비숍")
+                    || job.contains("플레임위자드")
+                    || job.contains("에반")
+                    || job.contains("배틀메이지")
+                    || job.contains("루미너스")
+                    || job.contains("일리움")
+                    || job.contains("라라")
+                    || job.contains("키네시스")
             });
-            let att_delta = if is_magic { magic_power_diff as f64 } else { attack_power_diff as f64 };
-            let base_att: f64 = current_equipment.active_items().iter().map(|it| {
-                if is_magic {
-                    parse_stat_i64(it.item_total_option.as_ref().and_then(|o| o.magic_power.as_deref())) as f64
-                } else {
-                    parse_stat_i64(it.item_total_option.as_ref().and_then(|o| o.attack_power.as_deref())) as f64
-                }
-            }).sum::<f64>().max(500.0);
+            let att_delta = if is_magic {
+                magic_power_diff as f64
+            } else {
+                attack_power_diff as f64
+            };
+            let base_att: f64 = current_equipment
+                .active_items()
+                .iter()
+                .map(|it| {
+                    if is_magic {
+                        parse_stat_i64(
+                            it.item_total_option
+                                .as_ref()
+                                .and_then(|o| o.magic_power.as_deref()),
+                        ) as f64
+                    } else {
+                        parse_stat_i64(
+                            it.item_total_option
+                                .as_ref()
+                                .and_then(|o| o.attack_power.as_deref()),
+                        ) as f64
+                    }
+                })
+                .sum::<f64>()
+                .max(500.0);
             let att_ratio = (base_att + att_delta).max(0.01) / base_att;
 
-            let main_stat_delta = stat_diff.main_stat_for_class(self.character_class.as_deref()) as f64;
-            let base_stat: f64 = (self.arcane_force_stat_bonus() + self.authentic_force_stat_bonus()).max(5000) as f64;
+            let main_stat_delta =
+                stat_diff.main_stat_for_class(self.character_class.as_deref()) as f64;
+            let base_stat: f64 = (self.arcane_force_stat_bonus()
+                + self.authentic_force_stat_bonus())
+            .max(5000) as f64;
             let stat_ratio = (base_stat + main_stat_delta).max(0.01) / base_stat;
 
-            let total_ratio = (dmg_ratio * crit_ratio * ied_ratio * att_ratio * stat_ratio).max(0.0);
+            let total_ratio =
+                (dmg_ratio * crit_ratio * ied_ratio * att_ratio * stat_ratio).max(0.0);
             let estimated_cp = (cp as f64 * total_ratio).round() as i64;
             stat_diff.estimated_combat_power = estimated_cp;
             stat_diff.combat_power_diff = estimated_cp - cp;
@@ -3121,12 +3174,72 @@ impl StatDiff {
         match character_class {
             Some("데몬어벤져") => self.max_hp,
             Some("제논") => self.str.max(self.dex).max(self.luk),
-            Some(job) if job.contains("마법사") || job.contains("메이지") || job.contains("비숍") || job.contains("플레임위자드") || job.contains("에반") || job.contains("배틀메이지") || job.contains("루미너스") || job.contains("일리움") || job.contains("라라") || job.contains("키네시스") => self.int,
-            Some(job) if job.contains("궁수") || job.contains("보우마스터") || job.contains("신궁") || job.contains("패스파인더") || job.contains("윈드브레이커") || job.contains("와일드헌터") || job.contains("메르세데스") || job.contains("카인") => self.dex,
-            Some(job) if job.contains("도적") || job.contains("나이트로드") || job.contains("섀도어") || job.contains("듀얼블레이더") || job.contains("나이트워커") || job.contains("팬텀") || job.contains("카데나") || job.contains("호영") || job.contains("칼리") => self.luk,
-            Some(job) if job.contains("전사") || job.contains("히어로") || job.contains("팔라딘") || job.contains("다크나이트") || job.contains("소울마스터") || job.contains("미하일") || job.contains("블래스터") || job.contains("데몬슬레이어") || job.contains("아란") || job.contains("카이저") || job.contains("아델") || job.contains("제로") => self.str,
+            Some(job)
+                if job.contains("마법사")
+                    || job.contains("메이지")
+                    || job.contains("비숍")
+                    || job.contains("플레임위자드")
+                    || job.contains("에반")
+                    || job.contains("배틀메이지")
+                    || job.contains("루미너스")
+                    || job.contains("일리움")
+                    || job.contains("라라")
+                    || job.contains("키네시스") =>
+            {
+                self.int
+            }
+            Some(job)
+                if job.contains("궁수")
+                    || job.contains("보우마스터")
+                    || job.contains("신궁")
+                    || job.contains("패스파인더")
+                    || job.contains("윈드브레이커")
+                    || job.contains("와일드헌터")
+                    || job.contains("메르세데스")
+                    || job.contains("카인") =>
+            {
+                self.dex
+            }
+            Some(job)
+                if job.contains("도적")
+                    || job.contains("나이트로드")
+                    || job.contains("섀도어")
+                    || job.contains("듀얼블레이더")
+                    || job.contains("나이트워커")
+                    || job.contains("팬텀")
+                    || job.contains("카데나")
+                    || job.contains("호영")
+                    || job.contains("칼리") =>
+            {
+                self.luk
+            }
+            Some(job)
+                if job.contains("전사")
+                    || job.contains("히어로")
+                    || job.contains("팔라딘")
+                    || job.contains("다크나이트")
+                    || job.contains("소울마스터")
+                    || job.contains("미하일")
+                    || job.contains("블래스터")
+                    || job.contains("데몬슬레이어")
+                    || job.contains("아란")
+                    || job.contains("카이저")
+                    || job.contains("아델")
+                    || job.contains("제로") =>
+            {
+                self.str
+            }
             Some(job) if job.contains("캡틴") || job.contains("메카닉") => self.dex,
-            Some(job) if job.contains("해적") || job.contains("바이퍼") || job.contains("캐논슈터") || job.contains("스트라이커") || job.contains("은월") || job.contains("아크") => self.str,
+            Some(job)
+                if job.contains("해적")
+                    || job.contains("바이퍼")
+                    || job.contains("캐논슈터")
+                    || job.contains("스트라이커")
+                    || job.contains("은월")
+                    || job.contains("아크") =>
+            {
+                self.str
+            }
             _ => self.main_stat(),
         }
     }
@@ -3191,7 +3304,11 @@ fn parse_stat_f64(s: Option<&str>) -> f64 {
 }
 
 fn fill_item_stat_bag(item: &ItemEquipmentDetail, bag: &mut ItemStatBag) {
-    bag.starforce = item.starforce.as_deref().and_then(|s| s.parse::<i64>().ok()).unwrap_or(0);
+    bag.starforce = item
+        .starforce
+        .as_deref()
+        .and_then(|s| s.parse::<i64>().ok())
+        .unwrap_or(0);
 
     if let Some(ref tot) = item.item_total_option {
         bag.str = parse_stat_i64(tot.str.as_deref());
@@ -3209,11 +3326,91 @@ fn fill_item_stat_bag(item: &ItemEquipmentDetail, bag: &mut ItemStatBag) {
         bag.all_stat = parse_stat_f64(tot.all_stat.as_deref());
     } else {
         let options = [
-            item.item_base_option.as_ref().map(|o| (o.str.as_deref(), o.dex.as_deref(), o.int.as_deref(), o.luk.as_deref(), o.max_hp.as_deref(), o.max_mp.as_deref(), o.attack_power.as_deref(), o.magic_power.as_deref(), o.armor.as_deref(), o.boss_damage.as_deref(), o.ignore_monster_armor.as_deref(), None, o.all_stat.as_deref())),
-            item.item_add_option.as_ref().map(|o| (o.str.as_deref(), o.dex.as_deref(), o.int.as_deref(), o.luk.as_deref(), o.max_hp.as_deref(), o.max_mp.as_deref(), o.attack_power.as_deref(), o.magic_power.as_deref(), o.armor.as_deref(), o.boss_damage.as_deref(), None, o.damage.as_deref(), o.all_stat.as_deref())),
-            item.item_etc_option.as_ref().map(|o| (o.str.as_deref(), o.dex.as_deref(), o.int.as_deref(), o.luk.as_deref(), o.max_hp.as_deref(), o.max_mp.as_deref(), o.attack_power.as_deref(), o.magic_power.as_deref(), o.armor.as_deref(), None, None, None, None)),
-            item.item_starforce_option.as_ref().map(|o| (o.str.as_deref(), o.dex.as_deref(), o.int.as_deref(), o.luk.as_deref(), o.max_hp.as_deref(), o.max_mp.as_deref(), o.attack_power.as_deref(), o.magic_power.as_deref(), o.armor.as_deref(), None, None, None, None)),
-            item.item_exceptional_option.as_ref().map(|o| (o.str.as_deref(), o.dex.as_deref(), o.int.as_deref(), o.luk.as_deref(), o.max_hp.as_deref(), o.max_mp.as_deref(), o.attack_power.as_deref(), o.magic_power.as_deref(), None, None, None, None, None)),
+            item.item_base_option.as_ref().map(|o| {
+                (
+                    o.str.as_deref(),
+                    o.dex.as_deref(),
+                    o.int.as_deref(),
+                    o.luk.as_deref(),
+                    o.max_hp.as_deref(),
+                    o.max_mp.as_deref(),
+                    o.attack_power.as_deref(),
+                    o.magic_power.as_deref(),
+                    o.armor.as_deref(),
+                    o.boss_damage.as_deref(),
+                    o.ignore_monster_armor.as_deref(),
+                    None,
+                    o.all_stat.as_deref(),
+                )
+            }),
+            item.item_add_option.as_ref().map(|o| {
+                (
+                    o.str.as_deref(),
+                    o.dex.as_deref(),
+                    o.int.as_deref(),
+                    o.luk.as_deref(),
+                    o.max_hp.as_deref(),
+                    o.max_mp.as_deref(),
+                    o.attack_power.as_deref(),
+                    o.magic_power.as_deref(),
+                    o.armor.as_deref(),
+                    o.boss_damage.as_deref(),
+                    None,
+                    o.damage.as_deref(),
+                    o.all_stat.as_deref(),
+                )
+            }),
+            item.item_etc_option.as_ref().map(|o| {
+                (
+                    o.str.as_deref(),
+                    o.dex.as_deref(),
+                    o.int.as_deref(),
+                    o.luk.as_deref(),
+                    o.max_hp.as_deref(),
+                    o.max_mp.as_deref(),
+                    o.attack_power.as_deref(),
+                    o.magic_power.as_deref(),
+                    o.armor.as_deref(),
+                    None,
+                    None,
+                    None,
+                    None,
+                )
+            }),
+            item.item_starforce_option.as_ref().map(|o| {
+                (
+                    o.str.as_deref(),
+                    o.dex.as_deref(),
+                    o.int.as_deref(),
+                    o.luk.as_deref(),
+                    o.max_hp.as_deref(),
+                    o.max_mp.as_deref(),
+                    o.attack_power.as_deref(),
+                    o.magic_power.as_deref(),
+                    o.armor.as_deref(),
+                    None,
+                    None,
+                    None,
+                    None,
+                )
+            }),
+            item.item_exceptional_option.as_ref().map(|o| {
+                (
+                    o.str.as_deref(),
+                    o.dex.as_deref(),
+                    o.int.as_deref(),
+                    o.luk.as_deref(),
+                    o.max_hp.as_deref(),
+                    o.max_mp.as_deref(),
+                    o.attack_power.as_deref(),
+                    o.magic_power.as_deref(),
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                )
+            }),
         ];
         for opt in options.into_iter().flatten() {
             bag.str += parse_stat_i64(opt.0);
@@ -3388,7 +3585,9 @@ fn parse_set_option_chunk(chunk: &str, bag: &mut ItemStatBag, multiplier: f64) {
         trimmed
     };
 
-    if (text.contains("보스") && text.contains("데미지")) || text.contains("보스 몬스터 공격 시 데미지") {
+    if (text.contains("보스") && text.contains("데미지"))
+        || text.contains("보스 몬스터 공격 시 데미지")
+    {
         bag.boss_damage += val;
     } else if text.contains("방어율") && text.contains("무시") {
         bag.ignore_monster_armor += val;
@@ -3430,7 +3629,6 @@ fn parse_set_option_string(s: &str, bag: &mut ItemStatBag, multiplier: f64) {
         parse_set_option_chunk(chunk, bag, multiplier);
     }
 }
-
 
 // ─── Character Progression Helpers (HEXA, V-Matrix, Ability, Hyper Stat) ─────
 
@@ -3864,53 +4062,45 @@ fn hexa_step_cost(core_type: &str, from_level: usize) -> (i64, i64) {
     match core_type {
         "스킬 코어" | "오리진" => {
             const ERDA: [i64; 30] = [
-                5, 1, 1, 1, 2, 2, 2, 3, 3, 10,
-                3, 3, 4, 4, 4, 4, 4, 4, 5, 15,
-                5, 5, 5, 5, 5, 6, 6, 6, 7, 20,
+                5, 1, 1, 1, 2, 2, 2, 3, 3, 10, 3, 3, 4, 4, 4, 4, 4, 4, 5, 15, 5, 5, 5, 5, 5, 6, 6,
+                6, 7, 20,
             ];
             const FRAG: [i64; 30] = [
-                100, 30, 35, 40, 45, 50, 55, 60, 65, 200,
-                80, 90, 100, 110, 120, 130, 140, 150, 160, 350,
-                170, 180, 190, 200, 210, 220, 230, 240, 250, 500,
+                100, 30, 35, 40, 45, 50, 55, 60, 65, 200, 80, 90, 100, 110, 120, 130, 140, 150,
+                160, 350, 170, 180, 190, 200, 210, 220, 230, 240, 250, 500,
             ];
             (ERDA[from_level], FRAG[from_level])
         }
         "마스터리 코어" => {
             const ERDA: [i64; 30] = [
-                3, 1, 1, 1, 1, 1, 1, 2, 2, 5,
-                2, 2, 2, 2, 2, 2, 2, 2, 3, 8,
-                3, 3, 3, 3, 3, 3, 3, 3, 4, 10,
+                3, 1, 1, 1, 1, 1, 1, 2, 2, 5, 2, 2, 2, 2, 2, 2, 2, 2, 3, 8, 3, 3, 3, 3, 3, 3, 3, 3,
+                4, 10,
             ];
             const FRAG: [i64; 30] = [
-                50, 15, 18, 20, 23, 25, 28, 30, 33, 100,
-                40, 45, 50, 55, 60, 65, 70, 75, 80, 175,
+                50, 15, 18, 20, 23, 25, 28, 30, 33, 100, 40, 45, 50, 55, 60, 65, 70, 75, 80, 175,
                 85, 90, 95, 100, 105, 110, 115, 120, 125, 250,
             ];
             (ERDA[from_level], FRAG[from_level])
         }
         "강화 코어" => {
             const ERDA: [i64; 30] = [
-                4, 1, 1, 1, 2, 2, 2, 3, 3, 8,
-                3, 3, 3, 3, 3, 3, 3, 3, 4, 12,
-                4, 4, 4, 4, 4, 5, 5, 5, 6, 15,
+                4, 1, 1, 1, 2, 2, 2, 3, 3, 8, 3, 3, 3, 3, 3, 3, 3, 3, 4, 12, 4, 4, 4, 4, 4, 5, 5,
+                5, 6, 15,
             ];
             const FRAG: [i64; 30] = [
-                75, 23, 27, 30, 34, 38, 42, 45, 49, 150,
-                60, 68, 75, 83, 90, 98, 105, 113, 120, 263,
-                128, 135, 143, 150, 158, 165, 173, 180, 188, 375,
+                75, 23, 27, 30, 34, 38, 42, 45, 49, 150, 60, 68, 75, 83, 90, 98, 105, 113, 120,
+                263, 128, 135, 143, 150, 158, 165, 173, 180, 188, 375,
             ];
             (ERDA[from_level], FRAG[from_level])
         }
         "공용 코어" => {
             const ERDA: [i64; 30] = [
-                7, 2, 2, 2, 3, 3, 3, 5, 5, 14,
-                5, 5, 6, 6, 6, 6, 6, 6, 7, 17,
-                7, 7, 7, 7, 7, 9, 9, 9, 10, 20,
+                7, 2, 2, 2, 3, 3, 3, 5, 5, 14, 5, 5, 6, 6, 6, 6, 6, 6, 7, 17, 7, 7, 7, 7, 7, 9, 9,
+                9, 10, 20,
             ];
             const FRAG: [i64; 30] = [
-                125, 38, 44, 50, 57, 63, 69, 75, 82, 300,
-                110, 124, 138, 152, 165, 179, 193, 207, 220, 525,
-                234, 248, 262, 275, 289, 303, 317, 330, 344, 750,
+                125, 38, 44, 50, 57, 63, 69, 75, 82, 300, 110, 124, 138, 152, 165, 179, 193, 207,
+                220, 525, 234, 248, 262, 275, 289, 303, 317, 330, 344, 750,
             ];
             (ERDA[from_level], FRAG[from_level])
         }

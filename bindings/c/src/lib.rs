@@ -1070,7 +1070,8 @@ mod tests {
                 effective_damage_multiplier_300: 0.0,
                 effective_damage_multiplier_380: 0.0,
             };
-            let rc = maplestory_get_character_combat_summary(handle, char_name.as_ptr(), &mut summary);
+            let rc =
+                maplestory_get_character_combat_summary(handle, char_name.as_ptr(), &mut summary);
             assert_eq!(rc, 0);
             assert_eq!(summary.combat_power, 200_000_000);
             assert_eq!(summary.arcane_force, 1320);
@@ -1081,19 +1082,31 @@ mod tests {
             // Also test maplestory_character_get_combat_summary by OCID
             let ocid = CString::new("ocid_123").unwrap();
             let mut summary_by_ocid = summary;
-            let rc = maplestory_character_get_combat_summary(handle, ocid.as_ptr(), &mut summary_by_ocid);
+            let rc = maplestory_character_get_combat_summary(
+                handle,
+                ocid.as_ptr(),
+                &mut summary_by_ocid,
+            );
             assert_eq!(rc, 0);
             assert_eq!(summary_by_ocid.combat_power, 200_000_000);
 
             // 8. Coordination Endpoint (by name and by OCID)
             let mut out_coord_json: *mut c_char = ptr::null_mut();
-            let rc = maplestory_get_character_coordination(handle, char_name.as_ptr(), &mut out_coord_json);
+            let rc = maplestory_get_character_coordination(
+                handle,
+                char_name.as_ptr(),
+                &mut out_coord_json,
+            );
             assert_eq!(rc, 0);
             let coord_json = take_c_string(out_coord_json);
             assert!(coord_json.contains("visible_items") || coord_json.contains("character_name"));
 
             let mut out_coord_by_ocid: *mut c_char = ptr::null_mut();
-            let rc = maplestory_character_get_coordination(handle, ocid.as_ptr(), &mut out_coord_by_ocid);
+            let rc = maplestory_character_get_coordination(
+                handle,
+                ocid.as_ptr(),
+                &mut out_coord_by_ocid,
+            );
             assert_eq!(rc, 0);
             let coord_by_ocid = take_c_string(out_coord_by_ocid);
             assert!(coord_by_ocid.contains("visible_items"));
@@ -1175,7 +1188,10 @@ mod tests {
 
         unsafe {
             let handle = maplestory_client_new(c_key.as_ptr());
-            assert!(!handle.is_null(), "live C-FFI client handle should initialize");
+            assert!(
+                !handle.is_null(),
+                "live C-FFI client handle should initialize"
+            );
 
             let mut out_dash: *mut c_char = ptr::null_mut();
             let rc = maplestory_get_character_dashboard(handle, c_name.as_ptr(), &mut out_dash);

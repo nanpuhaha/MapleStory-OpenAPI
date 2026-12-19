@@ -275,6 +275,8 @@ impl MapleStoryClient {
         guild_name: &str,
         world_name: &str,
     ) -> Result<BatchResult<CharacterProfile>> {
-        self.guild().fetch_roster_profiles(guild_name, world_name).await
+        self.guild()
+            .fetch_roster_profiles(guild_name, world_name)
+            .await
     }
 }

@@ -69,7 +69,9 @@ impl Achievement {
                 .map(|items| items.len())
                 .sum()
         } else {
-            self.achievement_list.as_deref().map_or(0, |list| list.len())
+            self.achievement_list
+                .as_deref()
+                .map_or(0, |list| list.len())
         }
     }
 }

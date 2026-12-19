@@ -129,6 +129,8 @@ impl IdentityCache for MokaIdentityCache {
 // ─── DiskIdentityCache ────────────────────────────────────────────────────────
 
 #[cfg(not(target_arch = "wasm32"))]
+use serde::{Deserialize, Serialize};
+#[cfg(not(target_arch = "wasm32"))]
 use std::collections::HashMap;
 #[cfg(not(target_arch = "wasm32"))]
 use std::fs;
@@ -140,8 +142,6 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
-#[cfg(not(target_arch = "wasm32"))]
-use serde::{Deserialize, Serialize};
 #[cfg(not(target_arch = "wasm32"))]
 use tokio::sync::RwLock;
 
@@ -389,7 +389,10 @@ impl DiskIdentityCache {
 
         let ttl = self.ttl;
         state.data.ocid.retain(|_, v| !is_entry_expired(v, ttl));
-        state.data.oguild_id.retain(|_, v| !is_entry_expired(v, ttl));
+        state
+            .data
+            .oguild_id
+            .retain(|_, v| !is_entry_expired(v, ttl));
 
         if let Ok(bytes) = serde_json::to_vec_pretty(&state.data) {
             let _ = fs::create_dir_all(&self.dir);
@@ -445,7 +448,10 @@ impl DiskIdentityCache {
 
         let ttl = self.ttl;
         state.data.ocid.retain(|_, v| !is_entry_expired(v, ttl));
-        state.data.oguild_id.retain(|_, v| !is_entry_expired(v, ttl));
+        state
+            .data
+            .oguild_id
+            .retain(|_, v| !is_entry_expired(v, ttl));
 
         if let Ok(bytes) = serde_json::to_vec_pretty(&state.data) {
             let _ = fs::create_dir_all(&self.dir);

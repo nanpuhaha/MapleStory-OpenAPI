@@ -1,9 +1,15 @@
-# MapleStory.OpenApi (.NET / C#)
+# MapleStory.OpenAPI.Rust (.NET / C#)
 
 Official high-performance .NET bindings for NEXON MapleStory OpenAPI, powered by Rust C-ABI FFI.
 
+## Installation
+
+```bash
+dotnet add package MapleStory.OpenAPI.Rust
+```
+
 ## 🚀 Features
-- Multi-target support: `.NET Standard 2.0`, `.NET 8.0`, `.NET 9.0`
+- Multi-target support: `.NET 8.0`, `.NET 9.0`
 - Fully asynchronous (`Task<string>`, `Task<byte[]>`)
 - Complete memory-safe lifetime management with `IDisposable`
 - Direct Animated GIF byte generation for Windows Forms, WPF, Avalonia, MAUI, ASP.NET Core, and Unity
@@ -11,7 +17,7 @@ Official high-performance .NET bindings for NEXON MapleStory OpenAPI, powered by
 ## 📖 Usage
 
 ```csharp
-using MapleStory.OpenApi;
+using MapleStory.OpenAPI;
 
 using var client = MapleStoryClient.FromEnv();
 

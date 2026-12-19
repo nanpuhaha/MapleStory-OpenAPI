@@ -21,9 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **소울 잠재능력 히스토리 (`SoulPotentialHistoryEntry`)**: `miracle_time_flag` 추가.
 - **자동화 및 릴리즈 인프라**:
   - OpenAPI 스펙 주간 자동 점검/동기화 스크립트(`scripts/update_openapi_specs.py`) 및 워크플로우(`.github/workflows/update-openapi.yml`) 추가.
-  - `v*` 태그 및 `workflow_dispatch` 기반 crates.io / PyPI / npm / NuGet 신뢰할 수 있는 배포 워크플로우(`.github/workflows/build.yml`) 정비.
+  - `v*` 태그 및 `workflow_dispatch` 기반 멀티플랫폼 빌드 및 OIDC Trusted Publishing 릴리즈 워크플로우(`.github/workflows/build.yml`) 정비 (crates.io, PyPI manylinux/macOS/Windows, npm provenance, NuGet native runtimes, GitHub Release 자동 생성).
 
 ### Changed
+- **NuGet 패키지 ID 변경**: 기존 `MapleStory.OpenAPI` 패키지와의 ID 충돌을 피하기 위해 `MapleStory.OpenAPI.Rust`로 변경.
 - **Breaking (0.x Minor)**: `CashItemEquipmentDetail`의 `cash_item_coloring_prism_flag` → `coloring_prism_flag`, `cash_item_effect_prism_flag` → `effect_prism_flag`로 필드명 정리 (기존 필드명은 `#[serde(alias)]`로 역직렬화 호환 유지).
 - **Breaking (0.x Minor)**: 여러 공개 응답 구조체(`SymbolEquipmentDetail`, `CharacterPetEquipment`, `CharacterHexaMatrixStat`, `UserUnionArtifact`, `BattlePracticePetObject`, `BattlePracticeHexaMatrixStatObject`, `CharacterCashItemEquipment`, `BattlePracticeCashItemObject`, `SoulPotentialHistoryEntry`)에 신규 스펙 필드 추가.
 - `maple-cli` CLI 버전 표시가 `maple-cli/Cargo.toml` 패키지 버전을 자동으로 따르도록 개선.

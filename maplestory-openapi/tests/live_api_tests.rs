@@ -84,9 +84,11 @@ async fn spawn_offline_fixture_server() -> String {
                     r#"{"date": "2026-12-17", "character_hexa_core_equipment": [{"hexa_core_name": "마에스트로", "hexa_core_level": 20, "hexa_core_type": "스킬 코어"}]}"#.to_string()
                 } else if path.starts_with("/maplestory/v1/character/other-stat") {
                     r#"{"date": "2026-12-17", "other_stat": []}"#.to_string()
-                } else if path.starts_with("/maplestory/v1/character/ring-exchange-skill-equipment") {
+                } else if path.starts_with("/maplestory/v1/character/ring-exchange-skill-equipment")
+                {
                     r#"{"date": "2026-03-17", "character_class": "아델", "special_ring_exchange_name": "리스트레인트 링", "special_ring_exchange_level": 4}"#.to_string()
-                } else if path.starts_with("/maplestory/v1/character/ring-reserve-skill-equipment") {
+                } else if path.starts_with("/maplestory/v1/character/ring-reserve-skill-equipment")
+                {
                     r#"{"date": "2026-12-17", "character_class": "아델", "special_ring_reserve_name": "웨폰퍼프-S 링", "special_ring_reserve_level": 4}"#.to_string()
                 } else if path.starts_with("/maplestory/v1/character/popularity") {
                     r#"{"popularity": 1234}"#.to_string()
@@ -135,13 +137,17 @@ async fn spawn_offline_fixture_server() -> String {
                 } else if path.starts_with("/maplestory/v1/ranking/union") {
                     r#"{"ranking": [{"date": "2026-10-10", "ranking": 1, "character_name": "온앤온", "union_level": 9500}]}"#.to_string()
                 } else if path.starts_with("/maplestory/v1/ranking/guild") {
-                    r#"{"ranking": [{"date": "2026-10-10", "ranking": 1, "guild_name": "온앤온"}]}"#.to_string()
+                    r#"{"ranking": [{"date": "2026-10-10", "ranking": 1, "guild_name": "온앤온"}]}"#
+                        .to_string()
                 } else if path.starts_with("/maplestory/v1/ranking/dojang") {
-                    r#"{"ranking": [{"date": "2026-10-10", "ranking": 1, "dojang_floor": 90}]}"#.to_string()
+                    r#"{"ranking": [{"date": "2026-10-10", "ranking": 1, "dojang_floor": 90}]}"#
+                        .to_string()
                 } else if path.starts_with("/maplestory/v1/ranking/theseed") {
-                    r#"{"ranking": [{"date": "2026-10-10", "ranking": 1, "theseed_floor": 50}]}"#.to_string()
+                    r#"{"ranking": [{"date": "2026-10-10", "ranking": 1, "theseed_floor": 50}]}"#
+                        .to_string()
                 } else if path.starts_with("/maplestory/v1/ranking/achievement") {
-                    r#"{"ranking": [{"date": "2026-10-10", "ranking": 1, "trophy_score": 50000}]}"#.to_string()
+                    r#"{"ranking": [{"date": "2026-10-10", "ranking": 1, "trophy_score": 50000}]}"#
+                        .to_string()
                 } else if path.starts_with("/maplestory/v1/notice-update/detail") {
                     r#"{"title": "[업데이트] 상세", "url": "https://example.com/u/1", "contents": "<p>업데이트</p>", "date": "2026-10-10T00:00+09:00"}"#.to_string()
                 } else if path.starts_with("/maplestory/v1/notice-update") {
@@ -480,21 +486,35 @@ async fn test_offline_fixture_replay_fallback_explicit() {
 
     // Explicitly verify newly added offline fixture routes stay aligned
     let ocid = client.get_ocid("온앤온").await.unwrap();
-    let pet = client.get_character_pet_equipment(&ocid, None).await.unwrap();
+    let pet = client
+        .get_character_pet_equipment(&ocid, None)
+        .await
+        .unwrap();
     assert_eq!(
         pet.world_share_pet_equipment_preset.as_ref().unwrap().len(),
         1
     );
-    let hexa_stat = client.get_character_hexamatrix_stat(&ocid, None).await.unwrap();
+    let hexa_stat = client
+        .get_character_hexamatrix_stat(&ocid, None)
+        .await
+        .unwrap();
     assert_eq!(hexa_stat.active_stat_cores().len(), 1);
     let artifact = client.union().get_artifact(&ocid, None).await.unwrap();
     assert_eq!(artifact.use_preset_no, Some(1));
     assert!(artifact.active_preset(None).is_some());
     let ach = client.user().get_achievement(None).await.unwrap();
     assert_eq!(ach.total_achieved_count(), 1);
-    let sched = client.scheduler().get_character_state(&ocid, None).await.unwrap();
+    let sched = client
+        .scheduler()
+        .get_character_state(&ocid, None)
+        .await
+        .unwrap();
     assert_eq!(sched.character_name.as_deref(), Some("온앤온"));
-    let sf = client.history().get_starforce(10, None, None).await.unwrap();
+    let sf = client
+        .history()
+        .get_starforce(10, None, None)
+        .await
+        .unwrap();
     assert_eq!(sf.count, Some(1));
     let bp_info = client
         .battle_practice()
@@ -502,11 +522,7 @@ async fn test_offline_fixture_replay_fallback_explicit() {
         .await
         .unwrap();
     assert_eq!(
-        bp_info
-            .skill_object
-            .unwrap()
-            .character_skill
-            .unwrap()[0]
+        bp_info.skill_object.unwrap().character_skill.unwrap()[0]
             .skill_name
             .as_deref(),
         Some("디바이드")
@@ -596,7 +612,10 @@ async fn test_live_character_all_detail_endpoints_and_2026_12_fields() {
         .get_character_link_skill(&ocid, None)
         .await
         .expect("link-skill failed");
-    assert!(!link_skill.character_link_skill.unwrap_or_default().is_empty());
+    assert!(!link_skill
+        .character_link_skill
+        .unwrap_or_default()
+        .is_empty());
 
     let vmatrix = client
         .get_character_vmatrix(&ocid, None)
@@ -677,7 +696,11 @@ async fn test_live_union_full_endpoints_and_2026_12_artifact_presets() {
         .expect("union raider failed");
     assert!(raider.use_preset_no.is_some());
     assert!(
-        !raider.union_raider_stat.as_deref().unwrap_or(&[]).is_empty(),
+        !raider
+            .union_raider_stat
+            .as_deref()
+            .unwrap_or(&[])
+            .is_empty(),
         "expected non-empty union_raider_stat"
     );
     println!(
@@ -698,7 +721,9 @@ async fn test_live_union_full_endpoints_and_2026_12_artifact_presets() {
     assert!(artifact.union_artifact_preset_1.is_some());
     assert!(artifact.union_artifact_preset_2.is_some());
     assert!(artifact.union_artifact_preset_3.is_some());
-    let active = artifact.active_preset(None).expect("missing active artifact preset");
+    let active = artifact
+        .active_preset(None)
+        .expect("missing active artifact preset");
     let preset_stats = active.total_artifact_stats();
     println!(
         "  Union artifact use_preset_no={:?}, active preset stat categories={}",
@@ -751,10 +776,7 @@ async fn test_live_user_account_and_scheduler() {
         .unwrap_or_else(|e| panic!("user/achievement failed: {}", redact_account_error(&e)));
     assert!(ach.account_list.is_some());
     if !is_ci_env() {
-        println!(
-            "  User achieved count: {}",
-            ach.total_achieved_count()
-        );
+        println!("  User achieved count: {}", ach.total_achieved_count());
     }
 
     let summary = client
@@ -833,7 +855,12 @@ async fn test_live_history_all_endpoints_and_streams() {
         .history()
         .get_soul_potential(10, date.as_str(), None)
         .await
-        .unwrap_or_else(|e| panic!("history/soul-potential failed: {}", redact_account_error(&e)));
+        .unwrap_or_else(|e| {
+            panic!(
+                "history/soul-potential failed: {}",
+                redact_account_error(&e)
+            )
+        });
     assert!(soul.count.is_some());
 
     let streamed: Vec<_> = client
@@ -1029,7 +1056,11 @@ async fn test_live_all_rankings_and_all_notices() {
         .expect("ranking/achievement failed");
     assert!(!ach_r.ranking.unwrap_or_default().is_empty());
 
-    let notice_list = client.notice().get_notice_list().await.expect("notice failed");
+    let notice_list = client
+        .notice()
+        .get_notice_list()
+        .await
+        .expect("notice failed");
     let nid = notice_list
         .notice
         .as_deref()
@@ -1170,10 +1201,20 @@ async fn test_live_avatar_png_gif_webp_and_spritesheet() {
         let png2 = cursor2.into_inner();
 
         let frames = vec![
-            AnimationFrame::new(AvatarAction::Stand1, AvatarEmotion::Default, WeaponMotion::Default, 150)
-                .with_image(png1.clone()),
-            AnimationFrame::new(AvatarAction::Stand1, AvatarEmotion::Blink, WeaponMotion::Default, 150)
-                .with_image(png2),
+            AnimationFrame::new(
+                AvatarAction::Stand1,
+                AvatarEmotion::Default,
+                WeaponMotion::Default,
+                150,
+            )
+            .with_image(png1.clone()),
+            AnimationFrame::new(
+                AvatarAction::Stand1,
+                AvatarEmotion::Blink,
+                WeaponMotion::Default,
+                150,
+            )
+            .with_image(png2),
         ];
         let gif = encode_animated_gif(&[(png1.clone(), 150)]).expect("offline gif failed");
         let webp = encode_animated_webp(&frames).expect("offline webp failed");
@@ -1183,7 +1224,9 @@ async fn test_live_avatar_png_gif_webp_and_spritesheet() {
 
     assert!(png_bytes.starts_with(&[0x89, b'P', b'N', b'G']));
     assert!(gif_bytes.starts_with(b"GIF89a") || gif_bytes.starts_with(b"GIF87a"));
-    assert!(webp_bytes.len() >= 12 && &webp_bytes[0..4] == b"RIFF" && &webp_bytes[8..12] == b"WEBP");
+    assert!(
+        webp_bytes.len() >= 12 && &webp_bytes[0..4] == b"RIFF" && &webp_bytes[8..12] == b"WEBP"
+    );
     assert!(sheet.image_bytes.starts_with(&[0x89, b'P', b'N', b'G']));
     assert!(sheet.atlas.frames.len() >= 2);
 }
@@ -1441,7 +1484,10 @@ async fn test_live_own_account_diverse_characters() {
         .filter(|c| c.ocid.is_some())
         .collect();
     all_chars.sort_by_key(|c| std::cmp::Reverse(c.character_level.unwrap_or(0)));
-    assert!(!all_chars.is_empty(), "expected at least one own-account character");
+    assert!(
+        !all_chars.is_empty(),
+        "expected at least one own-account character"
+    );
 
     let mut selected = Vec::new();
     let mut seen_ocids: HashSet<String> = HashSet::new();

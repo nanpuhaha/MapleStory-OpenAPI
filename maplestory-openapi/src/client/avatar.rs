@@ -76,7 +76,9 @@ impl<'a> AvatarClient<'a> {
         width: Option<u32>,
         height: Option<u32>,
     ) -> Result<Vec<u8>> {
-        let frames = self.fetch_frames(avatar_code, preset, width, height).await?;
+        let frames = self
+            .fetch_frames(avatar_code, preset, width, height)
+            .await?;
         let frames_data: Vec<(Vec<u8>, u32)> = frames
             .into_iter()
             .map(|f| (f.image_bytes, f.delay_ms))
@@ -93,7 +95,9 @@ impl<'a> AvatarClient<'a> {
         width: Option<u32>,
         height: Option<u32>,
     ) -> Result<Vec<u8>> {
-        let frames = self.fetch_frames(avatar_code, preset, width, height).await?;
+        let frames = self
+            .fetch_frames(avatar_code, preset, width, height)
+            .await?;
         encode_animated_webp(&frames)
     }
 
@@ -107,7 +111,9 @@ impl<'a> AvatarClient<'a> {
         width: Option<u32>,
         height: Option<u32>,
     ) -> Result<SpritesheetOutput> {
-        let frames = self.fetch_frames(avatar_code, preset, width, height).await?;
+        let frames = self
+            .fetch_frames(avatar_code, preset, width, height)
+            .await?;
         encode_spritesheet(&frames, columns)
     }
 
@@ -149,7 +155,8 @@ impl<'a> AvatarClient<'a> {
             ))
         })?;
         let avatar_code = AvatarCode::from_url_or_code(&img_url)?;
-        self.render_spritesheet(&avatar_code, preset, columns, width, height).await
+        self.render_spritesheet(&avatar_code, preset, columns, width, height)
+            .await
     }
 
     /// Fetches the character's current look and renders an animated GIF directly by character name.

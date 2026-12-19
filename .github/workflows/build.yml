@@ -19,8 +19,7 @@ on:
           - nuget
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
@@ -34,54 +33,157 @@ jobs:
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          components: clippy
+          components: rustfmt, clippy
+      - name: Check Formatting
+        run: cargo fmt --all -- --check
       - name: Workspace Clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - name: Workspace Tests
-        run: cargo test --all --all-features
+        run: cargo test --workspace --all-features
+
+  create-release:
+    name: Create GitHub Release
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract changelog section and create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          tag = os.environ["TAG"]
+          version = tag.lstrip("v")
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          pattern = rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)"
+          m = re.search(pattern, text, flags=re.MULTILINE | re.DOTALL)
+          notes = m.group(1).strip() if m else ""
+          with open("release_notes.md", "w", encoding="utf-8") as f:
+              f.write(notes)
+          PY
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ -s release_notes.md ]; then
+              gh release edit "$TAG" --title "$TAG" --notes-file release_notes.md
+            fi
+          else
+            if [ -s release_notes.md ]; then
+              gh release create "$TAG" --title "$TAG" --notes-file release_notes.md
+            else
+              gh release create "$TAG" --title "$TAG" --generate-notes
+            fi
+          fi
 
   publish-crates:
     name: Publish crates.io (maplestory-openapi)
     needs: verify
-    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'crates'
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'crates'))
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
-      - name: Publish to crates.io (Trusted Publishing / OIDC)
+      - name: Authenticate with crates.io (Trusted Publishing / OIDC)
+        uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+      - name: Publish to crates.io
         run: cargo publish -p maplestory-openapi
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
 
-  publish-pypi:
-    name: Publish PyPI (maplestory-api)
+  build-pypi-wheels:
+    name: Build PyPI wheel (${{ matrix.os }} / ${{ matrix.target }})
     needs: verify
-    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'pypi'
-    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'pypi'))
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64
+            manylinux: auto
+          - os: macos-latest
+            target: aarch64
+            manylinux: ""
+          - os: windows-latest
+            target: x64
+            manylinux: ""
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install maturin
-        run: pip install maturin
-      - name: Build wheels and sdist
-        run: |
-          cd bindings/python
-          maturin build --release --out dist
-          maturin sdist --out dist
+      - name: Build wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          args: --release --out dist --manifest-path bindings/python/Cargo.toml
+          manylinux: ${{ matrix.manylinux }}
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pypi-wheels-${{ matrix.os }}-${{ matrix.target }}
+          path: dist/*.whl
+
+  build-pypi-sdist:
+    name: Build PyPI sdist
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'pypi'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build sdist
+        uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist --manifest-path bindings/python/Cargo.toml
+      - name: Upload sdist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pypi-sdist
+          path: dist/*.tar.gz
+
+  publish-pypi:
+    name: Publish PyPI (maplestory-api)
+    needs: [build-pypi-wheels, build-pypi-sdist]
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'pypi'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download PyPI artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: pypi-*
+          path: dist
+          merge-multiple: true
       - name: Publish to PyPI (Trusted Publishing / OIDC)
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          packages-dir: bindings/python/dist/
+          packages-dir: dist/
 
-  publish-npm:
-    name: Publish npm (maplestory-api)
+  build-npm:
+    name: Build npm native binding (${{ matrix.os }})
     needs: verify
-    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'npm'
-    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'npm'))
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - windows-latest
     steps:
       - uses: actions/checkout@v4
       - name: Setup Rust
@@ -89,25 +191,92 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          registry-url: 'https://registry.npmjs.org'
+          node-version: '24'
       - name: Build native binding
+        working-directory: bindings/nodejs
         run: |
-          cd bindings/nodejs
           npm ci
           npm run build
+      - name: Run smoke test
+        working-directory: bindings/nodejs
+        run: node -e "const mod = require('./index.js'); import('./test_smoke.mjs').then(s => s.verifyBindingsSurface(mod))"
+      - name: Upload native binding artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-native-${{ matrix.os }}
+          path: bindings/nodejs/*.node
+
+  publish-npm:
+    name: Publish npm (maplestory-api)
+    needs: build-npm
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'npm'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Download native binding artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: npm-native-*
+          path: bindings/nodejs
+          merge-multiple: true
       - name: Publish to npm (Provenance / OIDC)
-        run: |
-          cd bindings/nodejs
-          npm publish --provenance --access public
+        working-directory: bindings/nodejs
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          BOOTSTRAP_NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "${BOOTSTRAP_NPM_TOKEN:-}" ]; then
+            echo "//registry.npmjs.org/:_authToken=${BOOTSTRAP_NPM_TOKEN}" > .npmrc
+            npm publish --provenance --access public
+            rm -f .npmrc
+          else
+            npm publish --provenance --access public
+          fi
+
+  build-nuget-native:
+    name: Build NuGet native library (${{ matrix.rid }})
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'nuget'))
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+            lib: libmaplestory_openapi_c.so
+          - os: windows-latest
+            rid: win-x64
+            lib: maplestory_openapi_c.dll
+          - os: macos-latest
+            rid: osx-arm64
+            lib: libmaplestory_openapi_c.dylib
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build C-ABI native library
+        run: cargo build -p maplestory-openapi-c --release
+      - name: Upload native library artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-native-${{ matrix.rid }}
+          path: target/release/${{ matrix.lib }}
 
   publish-nuget:
-    name: Publish NuGet
-    needs: verify
-    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'nuget'
+    name: Publish NuGet (MapleStory.OpenAPI.Rust)
+    needs: build-nuget-native
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'nuget'))
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - name: Setup .NET
@@ -116,13 +285,40 @@ jobs:
           dotnet-version: |
             8.0.x
             9.0.x
+      - name: Download linux-x64 native library
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-native-linux-x64
+          path: bindings/dotnet/runtimes/linux-x64/native
+      - name: Download win-x64 native library
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-native-win-x64
+          path: bindings/dotnet/runtimes/win-x64/native
+      - name: Download osx-arm64 native library
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-native-osx-arm64
+          path: bindings/dotnet/runtimes/osx-arm64/native
       - name: Pack NuGet Package
+        run: dotnet pack bindings/dotnet/MapleStory.OpenAPI.csproj -c Release -o bindings/dotnet/artifacts
+      - name: NuGet Login (Trusted Publishing / OIDC)
+        uses: NuGet/login@v1
+        id: nuget_login
+        if: ${{ vars.NUGET_USER != '' }}
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push to NuGet
+        env:
+          OIDC_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
+          FALLBACK_API_KEY: ${{ secrets.NUGET_API_KEY }}
         run: |
-          cd bindings/dotnet
-          dotnet pack -c Release
-      - name: Push to NuGet (Trusted Publishing / OIDC or API Key)
-        run: |
-          cd bindings/dotnet
-          dotnet nuget push bin/Release/*.nupkg \
+          API_KEY="${OIDC_API_KEY:-${FALLBACK_API_KEY:-}}"
+          if [ -z "$API_KEY" ]; then
+            echo "::error::Set GitHub repository variable NUGET_USER (for NuGet Trusted Publishing OIDC) or secret NUGET_API_KEY."
+            exit 1
+          fi
+          dotnet nuget push bindings/dotnet/artifacts/*.nupkg \
+            --api-key "$API_KEY" \
             --source https://api.nuget.org/v3/index.json \
             --skip-duplicate

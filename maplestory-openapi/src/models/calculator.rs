@@ -221,7 +221,11 @@ impl StarforceCalculator {
             (lvl.powi(3) * (star + 1.0).powf(2.7)) / 11000.0
         } else if current_star == 14 {
             (lvl.powi(3) * (star + 1.0).powf(2.7)) / 7500.0
-        } else if current_star == 15 || current_star == 16 || current_star == 20 || current_star >= 22 {
+        } else if current_star == 15
+            || current_star == 16
+            || current_star == 20
+            || current_star >= 22
+        {
             (lvl.powi(3) * (star + 1.0).powf(2.7)) / 20000.0
         } else if current_star == 17 {
             (lvl.powi(3) * (star + 1.0).powf(2.7)) / 15000.0
@@ -452,7 +456,8 @@ impl StarforceCalculator {
         let expected_attempts = attempts[start_idx];
         let expected_pure_meso = meso_costs[start_idx];
         let expected_destructions = destructions[start_idx];
-        let expected_meso_cost = expected_pure_meso + expected_destructions * (options.spare_cost as f64);
+        let expected_meso_cost =
+            expected_pure_meso + expected_destructions * (options.spare_cost as f64);
         let no_destruction_probability = p_no_dest[start_idx].clamp(0.0, 1.0);
 
         // Percentiles & standard deviation estimation: analytical Markov model if simulation_samples == 0,

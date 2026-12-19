@@ -107,7 +107,11 @@ fn test_calc_starforce_execution() {
     };
 
     let result = calc::run_starforce(&args);
-    assert!(result.is_ok(), "Starforce calculation failed: {:?}", result.err());
+    assert!(
+        result.is_ok(),
+        "Starforce calculation failed: {:?}",
+        result.err()
+    );
 }
 
 #[test]

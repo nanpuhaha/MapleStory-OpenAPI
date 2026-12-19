@@ -4,6 +4,12 @@
   "description": "High-performance Node.js bindings for NEXON MapleStory OpenAPI, powered by Rust",
   "main": "index.js",
   "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "*.node",
+    "README.md"
+  ],
   "scripts": {
     "build": "napi build --platform --release",
     "build:debug": "napi build --platform"
@@ -19,7 +25,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nanpuhaha/MapleStory-OpenAPI-Rust.git"
+    "url": "git+https://github.com/nanpuhaha/MapleStory-OpenAPI.git"
   },
   "devDependencies": {
     "@napi-rs/cli": "^3.0.0"

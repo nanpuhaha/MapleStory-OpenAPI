@@ -29,19 +29,35 @@ pub fn run_starforce(args: &StarforceArgs) -> Result<(), Box<dyn Error + Send + 
     println!(" Applied Modifiers:");
     println!(
         "   - Starcatch (+5%): {}",
-        if args.starcatch { "Enabled" } else { "Disabled" }
+        if args.starcatch {
+            "Enabled"
+        } else {
+            "Disabled"
+        }
     );
     println!(
         "   - Sunday 30% Discount: {}",
-        if args.discount30 { "Enabled" } else { "Disabled" }
+        if args.discount30 {
+            "Enabled"
+        } else {
+            "Disabled"
+        }
     );
     println!(
         "   - 15~16★ Safeguard (파괴방지): {}",
-        if args.safeguard { "Enabled" } else { "Disabled" }
+        if args.safeguard {
+            "Enabled"
+        } else {
+            "Disabled"
+        }
     );
     println!(
         "   - 1+1 Event (<=10★): {}",
-        if args.event1plus1 { "Enabled" } else { "Disabled" }
+        if args.event1plus1 {
+            "Enabled"
+        } else {
+            "Disabled"
+        }
     );
     println!("{DIM}--------------------------------------------------------{RESET}");
     println!(" {BOLD_WHITE}[Expected Results]{RESET}");
