@@ -4,6 +4,8 @@
 //! this test suite executes real API calls for "온앤온" and "니니류".
 //! When `NEXON_API_KEY` is absent (e.g., in offline CI environments), it automatically
 //! falls back to a local golden-fixture replay server so all E2E assertions still run.
+//! Own-account tests redact sensitive identifiers from errors and suppress account logs
+//! when running in `CI` or `GITHUB_ACTIONS`.
 
 use maplestory_openapi::MapleStoryClient;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -208,6 +210,48 @@ fn kst_days_ago(days: i64) -> String {
     (chrono::Utc::now() + chrono::Duration::hours(9) - chrono::Duration::days(days))
         .format("%Y-%m-%d")
         .to_string()
+}
+
+fn is_ci_env() -> bool {
+    std::env::var_os("GITHUB_ACTIONS").is_some() || std::env::var_os("CI").is_some()
+}
+
+/// Redacts sensitive identifiers (character names, OCIDs, URLs, raw response snippets)
+/// before formatting errors in own-account tests so CI/test logs never leak account data.
+fn redact_account_error(err: &maplestory_openapi::MapleStoryError) -> String {
+    use maplestory_openapi::MapleStoryError;
+    match err {
+        MapleStoryError::Request(e) => format!(
+            "RequestError(status={:?}, timeout={}, connect={}, decode={})",
+            e.status().map(|s| s.as_u16()),
+            e.is_timeout(),
+            e.is_connect(),
+            e.is_decode(),
+        ),
+        MapleStoryError::ApiError { code, status, .. } => {
+            format!("ApiError(status={status}, code={code})")
+        }
+        MapleStoryError::ParseError(_) => "ParseError(redacted)".to_string(),
+        MapleStoryError::CharacterNotFound { .. } => "CharacterNotFound(redacted)".to_string(),
+        MapleStoryError::InvalidDate { date } => format!("InvalidDate({date})"),
+        MapleStoryError::InvalidParameter(_) => "InvalidParameter(redacted)".to_string(),
+        MapleStoryError::RateLimited {
+            retry_after, code, ..
+        } => format!("RateLimited(code={code}, retry_after={retry_after}s)"),
+        MapleStoryError::AuthenticationFailed { code, .. } => {
+            format!("AuthenticationFailed(code={code})")
+        }
+        MapleStoryError::Forbidden { code, .. } => format!("Forbidden(code={code})"),
+        MapleStoryError::InternalServerError { code, .. } => {
+            format!("InternalServerError(code={code})")
+        }
+        MapleStoryError::ServiceUnavailable { code, .. } => {
+            format!("ServiceUnavailable(code={code})")
+        }
+        MapleStoryError::DateOutOfRange { date, .. } => format!("DateOutOfRange({date})"),
+        MapleStoryError::Url(_) => "UrlError(redacted)".to_string(),
+        MapleStoryError::Other(_) => "OtherError(redacted)".to_string(),
+    }
 }
 
 #[tokio::test]
@@ -674,14 +718,18 @@ async fn test_live_union_full_endpoints_and_2026_12_artifact_presets() {
 async fn test_live_user_account_and_scheduler() {
     let client = setup_client().await;
 
-    let user = client.user().get_ouid().await.expect("ouid failed");
+    let user = client
+        .user()
+        .get_ouid()
+        .await
+        .unwrap_or_else(|e| panic!("ouid failed: {}", redact_account_error(&e)));
     assert!(user.ouid.is_some());
 
     let char_list = client
         .user()
         .get_character_list()
         .await
-        .expect("character/list failed");
+        .unwrap_or_else(|e| panic!("character/list failed: {}", redact_account_error(&e)));
     let highest_char = char_list
         .account_list
         .as_deref()
@@ -700,18 +748,20 @@ async fn test_live_user_account_and_scheduler() {
         .user()
         .get_achievement(None)
         .await
-        .expect("user/achievement failed");
+        .unwrap_or_else(|e| panic!("user/achievement failed: {}", redact_account_error(&e)));
     assert!(ach.account_list.is_some());
-    println!(
-        "  User achieved count: {}",
-        ach.total_achieved_count()
-    );
+    if !is_ci_env() {
+        println!(
+            "  User achieved count: {}",
+            ach.total_achieved_count()
+        );
+    }
 
     let summary = client
         .user()
         .get_account_summary(None)
         .await
-        .expect("account summary failed");
+        .unwrap_or_else(|e| panic!("account summary failed: {}", redact_account_error(&e)));
     assert!(summary.total_character_count() > 0);
     assert!(summary.highest_level_character().is_some());
 
@@ -733,17 +783,22 @@ async fn test_live_user_account_and_scheduler() {
                 break;
             }
             Err(e) if e.api_code() == Some("OPENAPI00004") => continue,
-            Err(e) => panic!("scheduler/character-state failed unexpectedly: {e}"),
+            Err(e) => panic!(
+                "scheduler/character-state failed unexpectedly: {}",
+                redact_account_error(&e)
+            ),
         }
     }
     let state = state.expect("expected scheduler/character-state response within last 7 days");
     assert!(state.character_name.is_some());
-    println!(
-        "  Scheduler state verified: daily={}, weekly={}, boss={}",
-        state.daily_contents.as_deref().unwrap_or(&[]).len(),
-        state.weekly_contents.as_deref().unwrap_or(&[]).len(),
-        state.boss_contents.as_deref().unwrap_or(&[]).len()
-    );
+    if !is_ci_env() {
+        println!(
+            "  Scheduler state verified: daily={}, weekly={}, boss={}",
+            state.daily_contents.as_deref().unwrap_or(&[]).len(),
+            state.weekly_contents.as_deref().unwrap_or(&[]).len(),
+            state.boss_contents.as_deref().unwrap_or(&[]).len()
+        );
+    }
 }
 
 #[tokio::test]
@@ -757,28 +812,28 @@ async fn test_live_history_all_endpoints_and_streams() {
         .history()
         .get_starforce(10, date.as_str(), None)
         .await
-        .expect("history/starforce failed");
+        .unwrap_or_else(|e| panic!("history/starforce failed: {}", redact_account_error(&e)));
     assert!(sf.count.is_some());
 
     let pot = client
         .history()
         .get_potential(10, date.as_str(), None)
         .await
-        .expect("history/potential failed");
+        .unwrap_or_else(|e| panic!("history/potential failed: {}", redact_account_error(&e)));
     assert!(pot.count.is_some());
 
     let cube = client
         .history()
         .get_cube(10, date.as_str(), None)
         .await
-        .expect("history/cube failed");
+        .unwrap_or_else(|e| panic!("history/cube failed: {}", redact_account_error(&e)));
     assert!(cube.count.is_some());
 
     let soul = client
         .history()
         .get_soul_potential(10, date.as_str(), None)
         .await
-        .expect("history/soul-potential failed");
+        .unwrap_or_else(|e| panic!("history/soul-potential failed: {}", redact_account_error(&e)));
     assert!(soul.count.is_some());
 
     let streamed: Vec<_> = client
@@ -791,15 +846,17 @@ async fn test_live_history_all_endpoints_and_streams() {
         streamed.iter().all(|r| r.is_ok()),
         "starforce history stream returned error"
     );
-    println!(
-        "  History counts (date={}): sf={:?}, pot={:?}, cube={:?}, soul={:?}, streamed={}",
-        date,
-        sf.count,
-        pot.count,
-        cube.count,
-        soul.count,
-        streamed.len()
-    );
+    if !is_ci_env() {
+        println!(
+            "  History counts (date={}): sf={:?}, pot={:?}, cube={:?}, soul={:?}, streamed={}",
+            date,
+            sf.count,
+            pot.count,
+            cube.count,
+            soul.count,
+            streamed.len()
+        );
+    }
 }
 
 #[tokio::test]
@@ -1366,7 +1423,6 @@ async fn test_live_all_49_jobs_from_meaegi() {
 
 #[tokio::test]
 async fn test_live_own_account_diverse_characters() {
-    use maplestory_openapi::MapleStoryError;
     use std::collections::HashSet;
 
     let (client, is_live) = setup_client_with_mode().await;
@@ -1374,7 +1430,7 @@ async fn test_live_own_account_diverse_characters() {
         .user()
         .get_character_list()
         .await
-        .expect("character/list failed");
+        .unwrap_or_else(|e| panic!("character/list failed: {}", redact_account_error(&e)));
 
     let mut all_chars: Vec<_> = char_list
         .account_list
@@ -1448,67 +1504,96 @@ async fn test_live_own_account_diverse_characters() {
     }
 
     let mut verified_jobs: HashSet<String> = HashSet::new();
-    for c in selected {
+    for (idx, c) in selected.into_iter().enumerate() {
+        let slot = idx + 1;
         let ocid = c.ocid.as_deref().unwrap();
         let job = c.character_class.as_deref().unwrap_or("unknown");
-        let level = c.character_level.unwrap_or(0);
-        let world = c.world_name.as_deref().unwrap_or("unknown");
 
         match client.get_character_basic(ocid, None).await {
             Ok(_) => {}
-            Err(MapleStoryError::ParseError(msg)) => {
-                panic!("basic ParseError for job={job} Lv.{level} ({world}): {msg}");
-            }
             Err(e) if e.api_code() == Some("OPENAPI00004") => {
-                println!("  Skipping inactive character: job={job} Lv.{level} ({world})");
                 continue;
             }
-            Err(e) => panic!("basic failed for job={job} Lv.{level} ({world}): {e}"),
+            Err(e) => panic!(
+                "basic failed for own-account character #{slot}: {}",
+                redact_account_error(&e)
+            ),
         }
 
-        let stat = client
+        let _stat = client
             .get_character_stat(ocid, None)
             .await
-            .unwrap_or_else(|e| panic!("stat failed for job={job} Lv.{level} ({world}): {e}"));
-        let item = client
+            .unwrap_or_else(|e| {
+                panic!(
+                    "stat failed for own-account character #{slot}: {}",
+                    redact_account_error(&e)
+                )
+            });
+        let _item = client
             .get_character_item_equipment(ocid, None)
             .await
-            .unwrap_or_else(|e| panic!("item-equipment failed for job={job} Lv.{level} ({world}): {e}"));
+            .unwrap_or_else(|e| {
+                panic!(
+                    "item-equipment failed for own-account character #{slot}: {}",
+                    redact_account_error(&e)
+                )
+            });
         let _cash = client
             .get_character_cashitem_equipment(ocid, None)
             .await
-            .unwrap_or_else(|e| panic!("cashitem-equipment failed for job={job} Lv.{level} ({world}): {e}"));
-        let pet = client
+            .unwrap_or_else(|e| {
+                panic!(
+                    "cashitem-equipment failed for own-account character #{slot}: {}",
+                    redact_account_error(&e)
+                )
+            });
+        let _pet = client
             .get_character_pet_equipment(ocid, None)
             .await
-            .unwrap_or_else(|e| panic!("pet-equipment failed for job={job} Lv.{level} ({world}): {e}"));
+            .unwrap_or_else(|e| {
+                panic!(
+                    "pet-equipment failed for own-account character #{slot}: {}",
+                    redact_account_error(&e)
+                )
+            });
         let _sym = client
             .get_character_symbol_equipment(ocid, None)
             .await
-            .unwrap_or_else(|e| panic!("symbol-equipment failed for job={job} Lv.{level} ({world}): {e}"));
+            .unwrap_or_else(|e| {
+                panic!(
+                    "symbol-equipment failed for own-account character #{slot}: {}",
+                    redact_account_error(&e)
+                )
+            });
         let _hexa_stat = client
             .get_character_hexamatrix_stat(ocid, None)
             .await
-            .unwrap_or_else(|e| panic!("hexamatrix-stat failed for job={job} Lv.{level} ({world}): {e}"));
+            .unwrap_or_else(|e| {
+                panic!(
+                    "hexamatrix-stat failed for own-account character #{slot}: {}",
+                    redact_account_error(&e)
+                )
+            });
         let _coord = client
             .get_character_coordination(ocid, None)
             .await
-            .unwrap_or_else(|e| panic!("coordination failed for job={job} Lv.{level} ({world}): {e}"));
+            .unwrap_or_else(|e| {
+                panic!(
+                    "coordination failed for own-account character #{slot}: {}",
+                    redact_account_error(&e)
+                )
+            });
 
-        println!(
-            "  Own-account verified: job={job} Lv.{level} ({world}), CP={:?}, mech_eq={}, drag_eq={}, wl_pet_presets={}",
-            stat.combat_power(),
-            item.mechanic_equipment.as_deref().unwrap_or(&[]).len(),
-            item.dragon_equipment.as_deref().unwrap_or(&[]).len(),
-            pet.world_link_pet_equipment_preset
-                .as_deref()
-                .unwrap_or(&[])
-                .len()
-        );
         verified_jobs.insert(job.to_string());
     }
 
     assert!(!verified_jobs.is_empty());
+    if !is_ci_env() {
+        println!(
+            "  Own-account diverse check verified {} distinct job categories",
+            verified_jobs.len()
+        );
+    }
     let distinct_account_jobs: HashSet<_> = all_chars
         .iter()
         .filter_map(|c| c.character_class.as_deref())
@@ -1520,4 +1605,44 @@ async fn test_live_own_account_diverse_characters() {
             verified_jobs.len()
         );
     }
+}
+
+#[test]
+fn test_redact_account_error_strips_sensitive_identifiers() {
+    use maplestory_openapi::MapleStoryError;
+
+    let not_found = MapleStoryError::CharacterNotFound {
+        name: "SECRET_CHAR_NAME".to_string(),
+    };
+    let rendered = redact_account_error(&not_found);
+    assert_eq!(rendered, "CharacterNotFound(redacted)");
+    assert!(!rendered.contains("SECRET_CHAR_NAME"));
+
+    let parse_err = MapleStoryError::ParseError(
+        "failed to parse character_name=SECRET_CHAR_NAME ocid=secret-ocid-123".to_string(),
+    );
+    let rendered = redact_account_error(&parse_err);
+    assert_eq!(rendered, "ParseError(redacted)");
+    assert!(!rendered.contains("SECRET_CHAR_NAME"));
+    assert!(!rendered.contains("secret-ocid-123"));
+
+    let api_err = MapleStoryError::ApiError {
+        code: "OPENAPI00004".to_string(),
+        message: "invalid ocid=secret-ocid-123 for SECRET_CHAR_NAME".to_string(),
+        status: 400,
+    };
+    let rendered = redact_account_error(&api_err);
+    assert_eq!(rendered, "ApiError(status=400, code=OPENAPI00004)");
+    assert!(!rendered.contains("SECRET_CHAR_NAME"));
+    assert!(!rendered.contains("secret-ocid-123"));
+
+    let url_err = MapleStoryError::Url(
+        url::Url::parse("https://example.com/?ocid=secret-ocid-123#bad")
+            .err()
+            .or_else(|| url::Url::parse("http://[::1").err())
+            .unwrap(),
+    );
+    let rendered = redact_account_error(&url_err);
+    assert_eq!(rendered, "UrlError(redacted)");
+    assert!(!rendered.contains("secret-ocid-123"));
 }
