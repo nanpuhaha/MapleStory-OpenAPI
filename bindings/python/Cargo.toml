@@ -16,4 +16,4 @@ pyo3-async-runtimes = { version = "0.22", features = ["tokio-runtime"] }
 tokio = { version = "1", features = ["full"] }
 serde_json = "1.0"
 pythonize = "0.22"
-maplestory_core = { package = "maplestory-openapi", path = "../../maplestory-openapi", features = ["animation", "cache"] }
+maplestory_core = { package = "maplestory-openapi", path = "../../maplestory-openapi", default-features = false, features = ["rustls-tls", "animation", "cache"] }

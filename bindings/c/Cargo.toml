@@ -10,7 +10,7 @@ name = "maplestory_openapi_c"
 crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
-maplestory-openapi = { path = "../../maplestory-openapi", features = ["animation", "cache"] }
+maplestory-openapi = { path = "../../maplestory-openapi", default-features = false, features = ["rustls-tls", "animation", "cache"] }
 tokio = { version = "1", features = ["rt-multi-thread"] }
 serde = "1.0"
 serde_json = "1.0"
