@@ -1098,6 +1098,108 @@ mod tests {
             let coord_by_ocid = take_c_string(out_coord_by_ocid);
             assert!(coord_by_ocid.contains("visible_items"));
 
+            // 9. Character dashboard JSON
+            let mut out_dash: *mut c_char = ptr::null_mut();
+            let rc = maplestory_get_character_dashboard(handle, char_name.as_ptr(), &mut out_dash);
+            assert_eq!(rc, 0);
+            let dash_json = take_c_string(out_dash);
+            assert!(dash_json.contains("\"basic\"") && dash_json.contains("\"stat\""));
+
+            // 10. Typed Combat Summary by name
+            let mut summary_by_name = summary;
+            summary_by_name.combat_power = 0;
+            let rc = maplestory_character_get_combat_summary_by_name(
+                handle,
+                char_name.as_ptr(),
+                &mut summary_by_name,
+            );
+            assert_eq!(rc, 0);
+            assert_eq!(summary_by_name.combat_power, 200_000_000);
+
+            // 11. Avatar look URL builder
+            let avatar_code = CString::new("AB".repeat(512)).unwrap();
+            let action = CString::new("walk1").unwrap();
+            let emotion = CString::new("wink").unwrap();
+            let mut out_url: *mut c_char = ptr::null_mut();
+            let rc = maplestory_avatar_to_look_url(
+                avatar_code.as_ptr(),
+                action.as_ptr(),
+                emotion.as_ptr(),
+                ptr::null(),
+                96,
+                96,
+                &mut out_url,
+            );
+            assert_eq!(rc, 0);
+            let url = take_c_string(out_url);
+            assert!(url.contains("action="));
+            assert!(url.contains("emotion="));
+            assert!(url.contains("width=96"));
+            assert!(url.contains("height=96"));
+
+            // 12. maplestory_client_new + free and null-safe free_bytes
+            let direct_handle = maplestory_client_new(api_key.as_ptr());
+            assert!(!direct_handle.is_null());
+            maplestory_client_free(direct_handle);
+            maplestory_free_bytes(ptr::null_mut(), 0);
+
+            maplestory_client_free(handle);
+        }
+    }
+
+    #[test]
+    fn test_c_abi_live_if_api_key_present() {
+        let mut api_key = std::env::var("NEXON_API_KEY").ok();
+        if api_key.as_deref().map(str::trim).unwrap_or("").is_empty() {
+            let env_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.env");
+            if let Ok(content) = std::fs::read_to_string(env_path) {
+                for line in content.lines() {
+                    let trimmed = line.trim();
+                    if let Some(val) = trimmed.strip_prefix("NEXON_API_KEY=") {
+                        let v = val.trim();
+                        if !v.is_empty() {
+                            api_key = Some(v.to_string());
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        let Some(key) = api_key.filter(|k| !k.trim().is_empty()) else {
+            return;
+        };
+
+        let c_key = CString::new(key.trim()).unwrap();
+        let c_name = CString::new("온앤온").unwrap();
+        let c_preset = CString::new("blink").unwrap();
+
+        unsafe {
+            let handle = maplestory_client_new(c_key.as_ptr());
+            assert!(!handle.is_null(), "live C-FFI client handle should initialize");
+
+            let mut out_dash: *mut c_char = ptr::null_mut();
+            let rc = maplestory_get_character_dashboard(handle, c_name.as_ptr(), &mut out_dash);
+            assert_eq!(rc, 0, "live C-FFI dashboard failed");
+            let dash_json = take_c_string(out_dash);
+            assert!(dash_json.contains("\"basic\"") && dash_json.contains("\"stat\""));
+
+            let mut gif_ptr: *mut u8 = ptr::null_mut();
+            let mut gif_len: usize = 0;
+            let rc = maplestory_render_character_gif(
+                handle,
+                c_name.as_ptr(),
+                c_preset.as_ptr(),
+                96,
+                96,
+                &mut gif_ptr,
+                &mut gif_len,
+            );
+            assert_eq!(rc, 0, "live C-FFI gif render failed");
+            assert!(!gif_ptr.is_null() && gif_len > 6);
+            let slice = std::slice::from_raw_parts(gif_ptr, gif_len);
+            assert!(slice.starts_with(b"GIF89a") || slice.starts_with(b"GIF87a"));
+            maplestory_free_bytes(gif_ptr, gif_len);
+
             maplestory_client_free(handle);
         }
     }
