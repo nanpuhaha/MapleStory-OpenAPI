@@ -26,7 +26,7 @@ output_gifs/
 .omx/
 curma_avatar.js
 
-# Node.js & Python build artifacts
+# Node.js, Python & WASM build artifacts
 node_modules/
 **/node_modules/
 *.node
@@ -34,6 +34,9 @@ node_modules/
 *.egg-info/
 __pycache__/
 **/__pycache__/
+bindings/python/dist/
+bindings/wasm/pkg/
+bindings/wasm/pkg-node/
 
 # .NET build artifacts
 bin/

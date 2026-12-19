@@ -36,7 +36,7 @@ class TestMapleStoryBindingsSmoke(unittest.TestCase):
             self.assertTrue(hasattr(client, method), f"Missing method: {method}")
 
     def test_avatar_code_roundtrip(self):
-        hex_code = "a1" * 512
+        hex_code = "AB" * 512
         avatar = AvatarCode(hex_code)
         self.assertEqual(avatar.code(), hex_code)
         self.assertEqual(len(avatar.to_bytes()), 512)

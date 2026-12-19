@@ -42,7 +42,7 @@ export function verifyBindingsSurface(mod) {
     );
   }
 
-  const hexCode = "a1".repeat(512);
+  const hexCode = "AB".repeat(512);
   const avatar = new AvatarCode(hexCode);
   assert.equal(avatar.code(), hexCode);
   assert.equal(avatar.toBytes().length, 512);

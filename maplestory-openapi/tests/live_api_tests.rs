@@ -182,8 +182,8 @@ async fn setup_client_with_mode() -> (MapleStoryClient, bool) {
         if !trimmed.is_empty() {
             let client = MapleStoryClient::builder()
                 .api_key(trimmed)
-                .max_concurrency(4)
-                .max_retries(5)
+                .max_concurrency(10)
+                .max_retries(6)
                 .build()
                 .expect("failed to build live client");
             return (client, true);
@@ -1149,4 +1149,375 @@ async fn test_live_batch_fetch_and_analytics() {
     let analytics = dash.combat_analytics();
     assert!(analytics.combat_power > 0);
     assert!(analytics.effective_damage_multiplier_300() > 0.0);
+}
+
+const MEAEGI_ALL_49_JOBS: &[(&str, &str)] = &[
+    ("초보자-전체 전직", "응애물개"),
+    ("전사-히어로", "사랑파이브"),
+    ("전사-팔라딘", "또또또"),
+    ("전사-다크나이트", "하악이"),
+    ("마법사-아크메이지(불,독)", "알콩달콩"),
+    ("마법사-아크메이지(썬,콜)", "얘야"),
+    ("마법사-비숍", "바늘쿵"),
+    ("궁수-보우마스터", "투엘리"),
+    ("궁수-신궁", "만금"),
+    ("궁수-패스파인더", "잉엥"),
+    ("도적-나이트로드", "스이"),
+    ("도적-섀도어", "이슈"),
+    ("도적-듀얼블레이더", "철웅"),
+    ("해적-바이퍼", "개실망"),
+    ("해적-캡틴", "슈리언즈"),
+    ("해적-캐논마스터", "낙금"),
+    ("기사단-소울마스터", "검륜"),
+    ("기사단-플레임위자드", "플위"),
+    ("기사단-윈드브레이커", "율별빛"),
+    ("기사단-나이트워커", "양세찬"),
+    ("기사단-스트라이커", "내무반"),
+    ("기사단-미하일", "노비"),
+    ("아란-전체 전직", "하공"),
+    ("에반-전체 전직", "모니"),
+    ("메르세데스-전체 전직", "메르의왕"),
+    ("팬텀-전체 전직", "Makylia"),
+    ("루미너스-전체 전직", "냉째"),
+    ("은월-전체 전직", "Lacheln"),
+    ("레지스탕스-배틀메이지", "케인WWE챔프"),
+    ("레지스탕스-와일드헌터", "읽씹"),
+    ("레지스탕스-메카닉", "Ensillia"),
+    ("레지스탕스-데몬슬레이어", "언현"),
+    ("레지스탕스-데몬어벤져", "밍울s"),
+    ("레지스탕스-제논", "탱이갓제논"),
+    ("레지스탕스-블래스터", "퐁당서리"),
+    ("카이저-전체 전직", "테룽이"),
+    ("엔젤릭버스터-전체 전직", "Cheeze"),
+    ("카데나-전체 전직", "기요오"),
+    ("카인-전체 전직", "인크카"),
+    ("일리움-전체 전직", "띵일리띵"),
+    ("아크-전체 전직", "점혈"),
+    ("아델-전체 전직", "정연"),
+    ("칼리-전체 전직", "쭈링"),
+    ("호영-전체 전직", "라그눅"),
+    ("라라-전체 전직", "와타코코"),
+    ("렌-전체 전직", "물결"),
+    ("초월자-제로", "경광등"),
+    ("프렌즈 월드-키네시스", "Chaos"),
+    ("레테-전체 전직", "무직레테"),
+];
+
+#[tokio::test]
+async fn test_live_all_49_jobs_from_meaegi() {
+    use futures_util::stream::{self, StreamExt};
+    use maplestory_openapi::models::ranking::OverallRankingQuery;
+    use maplestory_openapi::MapleStoryError;
+
+    let (client, is_live) = setup_client_with_mode().await;
+    let date = kst_days_ago(2);
+
+    struct JobCheckStats {
+        class_query: &'static str,
+        prime_symbol: bool,
+        hexa_stat_4: bool,
+        pet_look: bool,
+        dragon_eq: bool,
+        mech_eq: bool,
+        add_cash: bool,
+    }
+
+    let results: Vec<JobCheckStats> = stream::iter(MEAEGI_ALL_49_JOBS.iter().copied())
+        .map(|(class_query, nickname)| {
+            let client = &client;
+            let date = &date;
+            async move {
+                let dash = match client.get_character_dashboard_by_name(nickname).await {
+                    Ok(d) => d,
+                    Err(e)
+                        if matches!(e, MapleStoryError::CharacterNotFound { .. })
+                            || e.api_code() == Some("OPENAPI00004") =>
+                    {
+                        let rk = client
+                            .ranking()
+                            .get_overall(OverallRankingQuery {
+                                date: Some(date),
+                                class: Some(class_query),
+                                page: Some(1),
+                                ..Default::default()
+                            })
+                            .await
+                            .unwrap_or_else(|re| {
+                                panic!("ranking fallback failed for {class_query}: {re}")
+                            });
+                        let fallback_name = rk
+                            .ranking
+                            .unwrap_or_default()
+                            .into_iter()
+                            .find_map(|entry| entry.character_name)
+                            .unwrap_or_else(|| panic!("no ranking entry for {class_query}"));
+                        client
+                            .get_character_dashboard_by_name(&fallback_name)
+                            .await
+                            .unwrap_or_else(|de| {
+                                panic!(
+                                    "dashboard failed for fallback {fallback_name} ({class_query}): {de}"
+                                )
+                            })
+                    }
+                    Err(e) => {
+                        panic!("dashboard failed for {nickname} ({class_query}): {e}");
+                    }
+                };
+
+                for (sec, err) in &dash.errors {
+                    assert!(
+                        !err.message.starts_with("Failed to parse response:"),
+                        "ParseError in section {sec:?} for {class_query} ({nickname}): {}",
+                        err.message
+                    );
+                }
+
+                assert!(
+                    dash.pet_equipment.is_some(),
+                    "pet_equipment missing for {class_query} ({nickname})"
+                );
+                assert!(
+                    dash.symbols.is_some(),
+                    "symbols missing for {class_query} ({nickname})"
+                );
+                assert!(
+                    !dash.coordination.visible_items.is_empty(),
+                    "visible_items empty for {class_query} ({nickname})"
+                );
+
+                if is_live && class_query != "초보자-전체 전직" {
+                    assert!(
+                        dash.combat_power() > 0,
+                        "combat_power should be > 0 for {class_query} ({nickname})"
+                    );
+                    assert!(
+                        dash.hexa_matrix_stat.is_some(),
+                        "hexa_matrix_stat missing for {class_query} ({nickname})"
+                    );
+                    assert!(
+                        dash.combat_analytics().combat_power > 0,
+                        "analytics combat_power should be > 0 for {class_query} ({nickname})"
+                    );
+                }
+
+                JobCheckStats {
+                    class_query,
+                    prime_symbol: dash
+                        .symbols
+                        .as_ref()
+                        .and_then(|s| s.symbol.as_deref())
+                        .unwrap_or(&[])
+                        .iter()
+                        .any(|s| {
+                            s.symbol_authentic_spectrum
+                                .as_deref()
+                                .is_some_and(|sp| !sp.is_empty())
+                        }),
+                    hexa_stat_4: dash
+                        .hexa_matrix_stat
+                        .as_ref()
+                        .and_then(|h| h.character_hexa_stat_core_4.as_deref())
+                        .is_some_and(|c| !c.is_empty()),
+                    pet_look: dash.pet_equipment.as_ref().is_some_and(|p| {
+                        p.pet_1_look.is_some()
+                            || p.pet_2_look.is_some()
+                            || p.pet_3_look.is_some()
+                    }),
+                    dragon_eq: !dash
+                        .item_equipment
+                        .dragon_equipment
+                        .as_deref()
+                        .unwrap_or(&[])
+                        .is_empty(),
+                    mech_eq: !dash
+                        .item_equipment
+                        .mechanic_equipment
+                        .as_deref()
+                        .unwrap_or(&[])
+                        .is_empty(),
+                    add_cash: !dash
+                        .cash_item_equipment
+                        .additional_cash_item_equipment_base
+                        .as_deref()
+                        .unwrap_or(&[])
+                        .is_empty(),
+                }
+            }
+        })
+        .buffer_unordered(6)
+        .collect()
+        .await;
+
+    assert_eq!(results.len(), MEAEGI_ALL_49_JOBS.len());
+    let prime_symbol = results.iter().filter(|r| r.prime_symbol).count();
+    let hexa_stat_4 = results.iter().filter(|r| r.hexa_stat_4).count();
+    let pet_look = results.iter().filter(|r| r.pet_look).count();
+    let dragon_eq = results.iter().filter(|r| r.dragon_eq).count();
+    let mech_eq = results.iter().filter(|r| r.mech_eq).count();
+    let add_cash = results.iter().filter(|r| r.add_cash).count();
+    let checked_names: Vec<_> = results.iter().map(|r| r.class_query).collect();
+    println!(
+        "  All 49 jobs verified ({}/{}): prime_symbol={prime_symbol}, hexa_stat_4={hexa_stat_4}, pet_look={pet_look}, dragon_eq={dragon_eq}, mech_eq={mech_eq}, add_cash={add_cash}",
+        checked_names.len(),
+        MEAEGI_ALL_49_JOBS.len()
+    );
+}
+
+#[tokio::test]
+async fn test_live_own_account_diverse_characters() {
+    use maplestory_openapi::MapleStoryError;
+    use std::collections::HashSet;
+
+    let (client, is_live) = setup_client_with_mode().await;
+    let char_list = client
+        .user()
+        .get_character_list()
+        .await
+        .expect("character/list failed");
+
+    let mut all_chars: Vec<_> = char_list
+        .account_list
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|acc| acc.character_list)
+        .flatten()
+        .filter(|c| c.ocid.is_some())
+        .collect();
+    all_chars.sort_by_key(|c| std::cmp::Reverse(c.character_level.unwrap_or(0)));
+    assert!(!all_chars.is_empty(), "expected at least one own-account character");
+
+    let mut selected = Vec::new();
+    let mut seen_ocids: HashSet<String> = HashSet::new();
+
+    // 1. Highest-level main character
+    if let Some(main_char) = all_chars.first() {
+        let ocid = main_char.ocid.clone().unwrap();
+        seen_ocids.insert(ocid);
+        selected.push(main_char.clone());
+    }
+
+    // 2. Highest-level character in Challengers / Special worlds
+    for world_kw in ["챌린저스", "스페셜"] {
+        if let Some(c) = all_chars.iter().find(|c| {
+            c.world_name.as_deref().unwrap_or("").contains(world_kw)
+                && !seen_ocids.contains(c.ocid.as_deref().unwrap_or(""))
+        }) {
+            seen_ocids.insert(c.ocid.clone().unwrap());
+            selected.push(c.clone());
+        }
+    }
+
+    // 3. Distinct special-mechanic jobs and additional distinct jobs up to 12 total
+    let priority_jobs = [
+        "제로",
+        "엔젤릭버스터",
+        "데몬어벤져",
+        "제논",
+        "메카닉",
+        "에반",
+        "렌",
+        "레테",
+    ];
+    for wanted in priority_jobs {
+        if selected.len() >= 12 {
+            break;
+        }
+        if let Some(c) = all_chars.iter().find(|c| {
+            c.character_class.as_deref() == Some(wanted)
+                && !seen_ocids.contains(c.ocid.as_deref().unwrap_or(""))
+        }) {
+            seen_ocids.insert(c.ocid.clone().unwrap());
+            selected.push(c.clone());
+        }
+    }
+    let mut seen_classes: HashSet<String> = selected
+        .iter()
+        .filter_map(|c| c.character_class.clone())
+        .collect();
+    for c in &all_chars {
+        if selected.len() >= 12 {
+            break;
+        }
+        let ocid = c.ocid.as_deref().unwrap_or("");
+        let cls = c.character_class.as_deref().unwrap_or("unknown");
+        if !seen_ocids.contains(ocid) && seen_classes.insert(cls.to_string()) {
+            seen_ocids.insert(ocid.to_string());
+            selected.push(c.clone());
+        }
+    }
+
+    let mut verified_jobs: HashSet<String> = HashSet::new();
+    for c in selected {
+        let ocid = c.ocid.as_deref().unwrap();
+        let job = c.character_class.as_deref().unwrap_or("unknown");
+        let level = c.character_level.unwrap_or(0);
+        let world = c.world_name.as_deref().unwrap_or("unknown");
+
+        match client.get_character_basic(ocid, None).await {
+            Ok(_) => {}
+            Err(MapleStoryError::ParseError(msg)) => {
+                panic!("basic ParseError for job={job} Lv.{level} ({world}): {msg}");
+            }
+            Err(e) if e.api_code() == Some("OPENAPI00004") => {
+                println!("  Skipping inactive character: job={job} Lv.{level} ({world})");
+                continue;
+            }
+            Err(e) => panic!("basic failed for job={job} Lv.{level} ({world}): {e}"),
+        }
+
+        let stat = client
+            .get_character_stat(ocid, None)
+            .await
+            .unwrap_or_else(|e| panic!("stat failed for job={job} Lv.{level} ({world}): {e}"));
+        let item = client
+            .get_character_item_equipment(ocid, None)
+            .await
+            .unwrap_or_else(|e| panic!("item-equipment failed for job={job} Lv.{level} ({world}): {e}"));
+        let _cash = client
+            .get_character_cashitem_equipment(ocid, None)
+            .await
+            .unwrap_or_else(|e| panic!("cashitem-equipment failed for job={job} Lv.{level} ({world}): {e}"));
+        let pet = client
+            .get_character_pet_equipment(ocid, None)
+            .await
+            .unwrap_or_else(|e| panic!("pet-equipment failed for job={job} Lv.{level} ({world}): {e}"));
+        let _sym = client
+            .get_character_symbol_equipment(ocid, None)
+            .await
+            .unwrap_or_else(|e| panic!("symbol-equipment failed for job={job} Lv.{level} ({world}): {e}"));
+        let _hexa_stat = client
+            .get_character_hexamatrix_stat(ocid, None)
+            .await
+            .unwrap_or_else(|e| panic!("hexamatrix-stat failed for job={job} Lv.{level} ({world}): {e}"));
+        let _coord = client
+            .get_character_coordination(ocid, None)
+            .await
+            .unwrap_or_else(|e| panic!("coordination failed for job={job} Lv.{level} ({world}): {e}"));
+
+        println!(
+            "  Own-account verified: job={job} Lv.{level} ({world}), CP={:?}, mech_eq={}, drag_eq={}, wl_pet_presets={}",
+            stat.combat_power(),
+            item.mechanic_equipment.as_deref().unwrap_or(&[]).len(),
+            item.dragon_equipment.as_deref().unwrap_or(&[]).len(),
+            pet.world_link_pet_equipment_preset
+                .as_deref()
+                .unwrap_or(&[])
+                .len()
+        );
+        verified_jobs.insert(job.to_string());
+    }
+
+    assert!(!verified_jobs.is_empty());
+    let distinct_account_jobs: HashSet<_> = all_chars
+        .iter()
+        .filter_map(|c| c.character_class.as_deref())
+        .collect();
+    if is_live && distinct_account_jobs.len() >= 5 {
+        assert!(
+            verified_jobs.len() >= 5,
+            "expected at least 5 distinct own-account jobs verified, got {}",
+            verified_jobs.len()
+        );
+    }
 }
