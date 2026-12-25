@@ -263,21 +263,6 @@ pub struct ItemKvOption {
     pub option_value: Option<String>,
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_skill_grade_display() {
-        assert_eq!(SkillGrade::Zero.to_string(), "0");
-        assert_eq!(SkillGrade::First.to_string(), "1");
-        assert_eq!(SkillGrade::FirstHalf.to_string(), "1.5");
-        assert_eq!(SkillGrade::HyperPassive.to_string(), "hyperpassive");
-        assert_eq!(SkillGrade::HyperActive.to_string(), "hyperactive");
-        assert_eq!(SkillGrade::Sixth.to_string(), "6");
-    }
-}
-
 // ─── MapleDate & DateParam ───────────────────────────────────────────────────
 
 /// Strongly typed date representation for the NEXON MapleStory OpenAPI.
@@ -456,5 +441,20 @@ impl From<chrono::NaiveDate> for DateParam {
 impl<Tz: chrono::TimeZone> From<chrono::DateTime<Tz>> for DateParam {
     fn from(dt: chrono::DateTime<Tz>) -> Self {
         DateParam::Date(MapleDate::from(dt).0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_skill_grade_display() {
+        assert_eq!(SkillGrade::Zero.to_string(), "0");
+        assert_eq!(SkillGrade::First.to_string(), "1");
+        assert_eq!(SkillGrade::FirstHalf.to_string(), "1.5");
+        assert_eq!(SkillGrade::HyperPassive.to_string(), "hyperpassive");
+        assert_eq!(SkillGrade::HyperActive.to_string(), "hyperactive");
+        assert_eq!(SkillGrade::Sixth.to_string(), "6");
     }
 }
