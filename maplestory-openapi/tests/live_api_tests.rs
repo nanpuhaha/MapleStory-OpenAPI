@@ -886,6 +886,20 @@ async fn test_live_history_all_endpoints_and_streams() {
     }
 }
 
+/// Returns `None` when the character has no battle-practice record, which the API
+/// reports as `OPENAPI00004`. Any other error fails the test.
+async fn find_replay_id(client: &MapleStoryClient, ocid: &str) -> Option<String> {
+    match client.battle_practice().get_replay_id(ocid).await {
+        Ok(rep) => rep
+            .replay_list
+            .unwrap_or_default()
+            .into_iter()
+            .find_map(|item| item.replay_id),
+        Err(e) if e.api_code() == Some("OPENAPI00004") => None,
+        Err(e) => panic!("battle-practice/replay-id failed: {e}"),
+    }
+}
+
 #[tokio::test]
 async fn test_live_battle_practice_full_flow() {
     use maplestory_openapi::models::ranking::OverallRankingQuery;
@@ -893,14 +907,7 @@ async fn test_live_battle_practice_full_flow() {
     let client = setup_client().await;
     let target_ocid = client.get_ocid("온앤온").await.expect("failed to get ocid");
 
-    let mut found_replay_id = None;
-    if let Ok(rep) = client.battle_practice().get_replay_id(&target_ocid).await {
-        found_replay_id = rep
-            .replay_list
-            .unwrap_or_default()
-            .into_iter()
-            .find_map(|item| item.replay_id);
-    }
+    let mut found_replay_id = find_replay_id(&client, &target_ocid).await;
 
     if found_replay_id.is_none() {
         let ranking_date = kst_days_ago(2);
@@ -913,23 +920,16 @@ async fn test_live_battle_practice_full_flow() {
             })
             .await
             .expect("overall ranking lookup failed");
-        for entry in overall.ranking.unwrap_or_default().into_iter().take(20) {
+        for entry in overall.ranking.unwrap_or_default() {
             let Some(name) = entry.character_name else {
                 continue;
             };
             let Ok(ocid) = client.get_ocid(&name).await else {
                 continue;
             };
-            if let Ok(rep) = client.battle_practice().get_replay_id(&ocid).await {
-                if let Some(rid) = rep
-                    .replay_list
-                    .unwrap_or_default()
-                    .into_iter()
-                    .find_map(|item| item.replay_id)
-                {
-                    found_replay_id = Some(rid);
-                    break;
-                }
+            found_replay_id = find_replay_id(&client, &ocid).await;
+            if found_replay_id.is_some() {
+                break;
             }
         }
     }
