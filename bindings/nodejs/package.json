@@ -11,8 +11,8 @@
     "README.md"
   ],
   "scripts": {
-    "build": "napi build --platform --release",
-    "build:debug": "napi build --platform"
+    "build": "napi build --platform --no-js --release",
+    "build:debug": "napi build --platform --no-js"
   },
   "keywords": [
     "maplestory",

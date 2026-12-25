@@ -197,6 +197,8 @@ jobs:
         run: |
           npm ci
           npm run build
+      - name: Check committed index.d.ts matches the build
+        run: git diff --exit-code -- bindings/nodejs/index.d.ts
       - name: Run smoke test
         working-directory: bindings/nodejs
         run: node -e "const mod = require('./index.js'); import('./test_smoke.mjs').then(s => s.verifyBindingsSurface(mod))"
